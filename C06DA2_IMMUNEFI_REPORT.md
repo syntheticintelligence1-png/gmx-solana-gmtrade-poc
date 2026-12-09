@@ -91,6 +91,8 @@ Read-only query of `Store@8af1e70` (`Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucL
 | `TAO/USD[WGMX-USDC]` | `5ZWsf74tDHZ3BFgsqo6jY3bzoXYAorqgqmkKc3WKvwEs` | `7,199,370,374,102` | `7,199,370,374,100` | **`2`** | `0` |
 | `ZEC/USD[WGMX-USDC]` | `6M9j6yA5ADXJZ1qFm5J7bgdS24DayTEHSa2jKoUo8jtd` | `9,741,804,344,441` | `9,741,804,344,425` | **`16`** | `0` |
 
+**Token-Side Symmetry:** `do_pay_for_cost` (`collateral_processor.rs:171-178`) and `validate_market_balance_for_the_given_token` (`states/market/utils.rs:36-71`) are symmetric across `is_output_token_long`: the sole mathematical condition is `out_p < pnl_p` (per-raw-unit price of collateral `<` per-raw-unit price of the PnL token) with `slack < pnl_p / out_p`. In the local test on `fETH/fETH/USDH` (Long position with `USDH` collateral, `is_output_token_long = false`), `USDH` (`6` dec, `1e14`) `<` `fETH` (`6` dec, `~1.34e17`) gives a `~1,344`-unit window. On the 6 live mainnet zero-slack `[WGMX-USDC]` markets (Short position with `WGMX` collateral, `is_output_token_long = true`), `WGMX` (`9` dec, `~1.5e12`) `<` `USDC` (`6` dec, `1e14`) gives a `~66`-raw-unit window strictly larger than `slack_L == 0`.
+
 ---
 
 ## 4. Local BPF Runtime Reproduction (Zero Edits to `programs/`)
@@ -126,6 +128,10 @@ Full unedited capture: `poc_logs/c06da2.log` (`3 passed; 0 failed; finished in 6
    (`expected - balance = 150,002,101,002 - 150,002,100,501 = 501` raw USDH.)
 6. **Step 5 (Direct SPL Donation Fails to Unfreeze):** Donating `1,000,000` raw USDH (`$1.00`, ~2,000x the deficit) directly to the market vault raises `vault_balance` to `150,102,050,000` while `counter_short` stays unchanged at `150,101,050,000`. Re-attempting `USER_1`'s full `market_decrease` **still reverts** with the identical `expected=150002101002, balance=150002100501` (`0x1776`).
 7. **Step 6 (Privileged Keeper-Only Recovery):** `MARKET_KEEPER` invokes `market_transfer_in` for the exact `501` raw USDH deficit. Immediately after, `USER_1`'s full `market_decrease` **succeeds**, returning `98,949,499` raw USDH (`$98.949499`) to `USER_1` and restoring `counter_short == expected_min_short == 150,002,101,002`.
+
+**Reachability Without Oracle Control:** No oracle manipulation is required in production. Any normal `StopLossDecrease` / `LimitDecrease` trigger order, natural liquidation, or borrowing/funding accrual crossing the `(fee - pnl_p / out_p, fee)` residual window triggers the exact same floor-to-zero branch. Crucially, the impact is decoupled from the tiny `501`-unit (`$0.000501`) deficit: once committed while masked by another position's collateral, it freezes **100%** of the solvent counterparty's full close regardless of position size (`$98.95` in the test; arbitrarily large positions on mainnet).
+
+**Why Partial Withdrawal Does Not Mitigate the Freeze:** Because `ExecuteDecreaseOrderV2` reverts with `InvalidTokenBalance` (`0x1776`) on full close, the solvent user cannot exit their position. Even attempting a manual partial collateral withdrawal cannot close the position (which must remain open above `min_collateral_value = $1.00`, forcing ongoing directional and borrowing-fee exposure until `MARKET_KEEPER` intervenes via `market_transfer_in`), and as Test 2 proves, once no other collateral masks the side, even `PositionCut(Liquidate)` reverts with `InvalidTokenBalance` (`0x1776`).
 
 ### Test 2 — `c06da2_sole_position_liquidation_reverts_invalid_token_balance`
 
