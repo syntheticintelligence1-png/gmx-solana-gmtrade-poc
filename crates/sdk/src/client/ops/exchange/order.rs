@@ -1920,6 +1920,12 @@ impl<'a, C: Deref<Target = impl Signer> + Clone> PositionCutBuilder<'a, C> {
         self
     }
 
+    /// Set the recent timestamp (e.g. to the validator clock for offline execution).
+    pub fn recent_timestamp(&mut self, timestamp: i64) -> &mut Self {
+        self.recent_timestamp = timestamp;
+        self
+    }
+
     /// Set hint with the given position for position cut.
     pub fn hint(&mut self, hint: PositionCutHint) -> &mut Self {
         self.hint = Some(hint);

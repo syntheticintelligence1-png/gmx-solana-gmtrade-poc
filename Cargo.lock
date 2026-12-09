@@ -3106,6 +3106,7 @@ dependencies = [
  "gmsol-store",
  "gmsol-utils",
  "libsecp256k1 0.7.2",
+ "num-bigint 0.4.6",
  "rand 0.7.3",
  "rust_decimal_macros",
  "serde_json",

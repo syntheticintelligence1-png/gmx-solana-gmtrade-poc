@@ -41,6 +41,7 @@ gmsol-evm-proxy = { workspace = true, features = ["no-entrypoint", "debug"] }
 
 tokio = { workspace = true, features = ["full"] }
 rand = { workspace = true }
+num-bigint = { workspace = true }
 solana-sdk = { workspace = true }
 solana-client = { workspace = true }
 anchor-spl = { workspace = true, default-features = false, features = [
