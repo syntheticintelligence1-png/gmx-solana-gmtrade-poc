@@ -609,92 +609,97 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         "STEP 1: USER_1 opened solvent Position B ($100 col, $10 size)"
     );
 
-    // ---- Step 2 (Unprivileged user collateral choice; ZERO oracle calibration) ----
-    // Oracle will drop to the exact round price $1,350.00 (-10.00% from $1,500.00).
-    // For a $10.50 Long (7,000 raw fETH), a -10.00% move incurs an exact 1,050,000 raw USDH
-    // loss and a 5,250 raw USDH (0.05%) close fee. An unprivileged user choosing $1.0600
-    // collateral (1,060,000 raw USDH) lands at rem_col = 4,750 < 5,250 (delta = 500 < 1,350)
-    // at the uncalibrated round price $1,350.00 without any oracle manipulation.
+    // ---- Steps 2–3: 3 compounding real on-chain closes at 3 differing collateral amounts ----
+    // ZERO oracle calibration: exact round prices $1,500.00 -> $1,350.00 (-10.00%).
+    // Each close uses a different unprivileged collateral deposit ($1.06100, $1.06135, $1.06170)
+    // on a $10.50 Long (6,999 raw fETH). All 3 land inside the floor-to-zero window (0 < delta < 1,350)
+    // and compound the committed deficit linearly BEYOND 1 full raw PnL token (> 1,350 raw USDH),
+    // proving the defect is neither single-value-tuned nor bounded to a sub-unit dust amount.
     let size_usd_a: u128 = 105 * MARKET_USD_UNIT / 10; // $10.50 -> 6,999 raw fETH at $1,500
-    let col_a: u64 = 1_061_350; // $1.06135 USDH (unprivileged user deposit; rem_col=4,750 at $1,350.00)
-    deployment
-        .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_USER, col_a)
-        .await?;
-    let (rpc, order_a_open, pos_a) = user_a
-        .market_increase(store, market_token, false, col_a, true, size_usd_a)
-        .build_with_addresses()
-        .await?;
-    let pos_a = pos_a.expect("position A address");
-    rpc.send_without_preflight().await?;
-    execute_order_offline(
-        &deployment,
-        &keeper,
-        store,
-        oracle,
-        verifier,
-        access_controller,
-        &feth.address,
-        &usdh.address,
-        &order_a_open,
-        FETH_ENTRY_PRICE_1E18,
-        204,
-    )
-    .await?;
-    let pos_a_state = keeper.position(&pos_a).await?;
-    tracing::info!(
-        %pos_a,
-        collateral = pos_a_state.state.collateral_amount,
-        size_in_usd = pos_a_state.state.size_in_usd,
-        size_in_tokens = pos_a_state.state.size_in_tokens,
-        "STEP 2: DEFAULT_USER opened Position A ($1.06 col, $10.50 size)"
-    );
-
-    // Exact uncalibrated round -10.00% oracle price ($1,500.00 -> $1,350.00).
     let feth_exit_price_1e18: u128 = 1_350_000_000_000_000_000_000; // $1,350.00 exact
     let feth_rebound_price_1e18: u128 = 1_600_000_000_000_000_000_000; // $1,600.00 exact (+6.67%)
-    tracing::info!(
-        feth_entry_price_1e18 = FETH_ENTRY_PRICE_1E18,
-        feth_exit_price_1e18,
-        feth_rebound_price_1e18,
-        "STEP 3: uncalibrated exact round fETH drop ($1,500.00 -> $1,350.00, -10.00%)"
-    );
+    let compounding_cols: [u64; 3] = [1_061_000, 1_061_350, 1_061_700];
+    let mut prev_deficit: u128 = 0;
 
-    // ---- Step 3: Position A full market_decrease SUCCEEDS & commits phantom deficit ----
-    let (rpc, order_a_close) = user_a
-        .market_decrease(store, market_token, false, 0, true, size_usd_a)
-        .build_with_address()
+    for (round, &col_a) in compounding_cols.iter().enumerate() {
+        let ts_open: u16 = 204 + (round as u16) * 4;
+        let ts_close: u16 = ts_open + 2;
+        deployment
+            .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_USER, col_a)
+            .await?;
+        let (rpc, order_a_open, pos_a) = user_a
+            .market_increase(store, market_token, false, col_a, true, size_usd_a)
+            .build_with_addresses()
+            .await?;
+        let pos_a = pos_a.expect("position A address");
+        rpc.send_without_preflight().await?;
+        execute_order_offline(
+            &deployment,
+            &keeper,
+            store,
+            oracle,
+            verifier,
+            access_controller,
+            &feth.address,
+            &usdh.address,
+            &order_a_open,
+            FETH_ENTRY_PRICE_1E18,
+            ts_open,
+        )
         .await?;
-    rpc.send_without_preflight().await?;
-    execute_order_offline(
-        &deployment,
-        &keeper,
-        store,
-        oracle,
-        verifier,
-        access_controller,
-        &feth.address,
-        &usdh.address,
-        &order_a_close,
-        feth_exit_price_1e18,
-        206,
-    )
-    .await?;
+
+        let (rpc, order_a_close) = user_a
+            .market_decrease(store, market_token, false, 0, true, size_usd_a)
+            .build_with_address()
+            .await?;
+        rpc.send_without_preflight().await?;
+        execute_order_offline(
+            &deployment,
+            &keeper,
+            store,
+            oracle,
+            verifier,
+            access_controller,
+            &feth.address,
+            &usdh.address,
+            &order_a_close,
+            feth_exit_price_1e18,
+            ts_close,
+        )
+        .await?;
+
+        let s_round = snap_short_side(&keeper, store, market_token, &usdh_vault).await?;
+        let cur_deficit = s_round.deficit();
+        let added = cur_deficit.saturating_sub(prev_deficit);
+        tracing::info!(
+            round = round + 1,
+            %pos_a,
+            col_a,
+            added_deficit = added,
+            cumulative_deficit = cur_deficit,
+            "STEP 3 COMPOUNDING CLOSE: real on-chain close at exact round $1,350.00 added phantom deficit"
+        );
+        assert!(
+            added > 0,
+            "round {} (col_a={col_a}) must add > 0 phantom deficit, got added=0",
+            round + 1
+        );
+        prev_deficit = cur_deficit;
+    }
 
     let s_after_a = snap_short_side(&keeper, store, market_token, &usdh_vault).await?;
     let committed_deficit = s_after_a.deficit();
+    let single_pnl_unit_window = feth_exit_price_1e18 / USDH_PRICE_1E18; // 1,350 raw USDH
     tracing::info!(
         ?s_after_a,
         total_liabilities = s_after_a.total_liabilities(),
         committed_deficit,
-        "STEP 3 COMMITTED: Position A close succeeded on-chain (masked by USER_1 collateral); strict conservation broken"
+        single_pnl_unit_window,
+        "STEP 3 COMMITTED: 3 compounding closes exceeded 1 full raw PnL token ({committed_deficit} > {single_pnl_unit_window})"
     );
     assert!(
-        committed_deficit > 0,
-        "strict conservation must be broken: expected_min_short + collateral_sum_short > counter_short, got deficit=0 ({s_after_a:?})"
-    );
-    assert!(
-        committed_deficit < (feth_exit_price_1e18 / USDH_PRICE_1E18),
-        "committed deficit ({committed_deficit}) must be strictly inside the floor-to-zero window"
+        committed_deficit > single_pnl_unit_window,
+        "compounding deficit ({committed_deficit}) must strictly exceed 1 raw PnL token ({single_pnl_unit_window})"
     );
 
     // ---- Step 4: Solvent USER_1 submits normal full market_decrease -> REVERTS InvalidTokenBalance ----
@@ -715,7 +720,7 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         &usdh.address,
         &order_b_close,
         feth_exit_price_1e18,
-        208,
+        220,
     )
     .await;
     let step4_err = step4_res.expect_err("Step 4a: USER_1 solvent exit MUST revert with InvalidTokenBalance");
@@ -735,7 +740,7 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         &usdh.address,
         &order_b_close,
         feth_rebound_price_1e18,
-        209,
+        222,
     )
     .await;
     let step4b_err = step4b_res.expect_err("Step 4b: USER_1 solvent exit MUST STILL revert at $1,600");
@@ -790,7 +795,7 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         &usdh.address,
         &order_b_close,
         feth_exit_price_1e18,
-        210,
+        224,
     )
     .await;
     let step5_err = step5_res.expect_err("Step 5: USER_1 solvent exit MUST STILL revert after SPL donation");
@@ -825,7 +830,7 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         &usdh.address,
         &order_dummy_open,
         feth_exit_price_1e18,
-        211,
+        226,
     )
     .await?;
 
@@ -836,7 +841,7 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         .map(|a| a.amount)
         .unwrap_or(0);
 
-    // USER_1's $100 Long now exits because the $1.05 Short masks the 500-unit deficit.
+    // USER_1's $100 Long now exits because the $1.05 Short masks the compounded deficit.
     execute_order_offline(
         &deployment,
         &keeper,
@@ -848,7 +853,7 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         &usdh.address,
         &order_b_close,
         feth_exit_price_1e18,
-        212,
+        228,
     )
     .await?;
     let user_b_usdh_after = keeper
@@ -884,7 +889,7 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         &usdh.address,
         &order_dummy_close,
         feth_exit_price_1e18,
-        213,
+        230,
     )
     .await;
     let step5b_err = step5b_res.expect_err(
@@ -931,7 +936,7 @@ async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Res
         &usdh.address,
         &order_dummy_close,
         feth_exit_price_1e18,
-        215,
+        232,
     )
     .await?;
     let dummy_after = keeper
@@ -1109,12 +1114,12 @@ async fn c06da2_sole_position_liquidation_reverts_invalid_token_balance() -> eyr
 }
 
 // ===========================================================================
-// Test 4: Quantitative hit-frequency across uncalibrated Chainlink price ticks
-// and proof that an unprivileged staggered-collateral ladder achieves 100%
-// reachability with zero oracle control.
+// Test 4 (Arithmetic Model): Analytical hit-frequency model across uncalibrated
+// Chainlink price ticks, corroborated by the 3 real on-chain closes at differing
+// collateral amounts in Test 1.
 // ===========================================================================
 #[test]
-fn c06da2_window_hit_frequency_across_uncalibrated_prices() {
+fn c06da2_arithmetic_window_hit_frequency_model() {
     // Evaluate exact floor-to-zero condition: 0 < (cost - rem_col) < pnl_p / out_p
     // across 1,000 uncalibrated $0.01-granularity prices for BTC/USD[WBTC-USDC]
     // (WBTC 8 dec @ $90,000 => window = 900 raw USDC) and fETH/USDH ($1,350 => 1,350 raw USDH).
