@@ -41,8 +41,4 @@ mod gt_exchange;
 
 mod rent;
 
-mod poc_c45f8b;
-
-mod poc_fd2a68;
 mod poc_c06da2;
-mod poc_a65655;

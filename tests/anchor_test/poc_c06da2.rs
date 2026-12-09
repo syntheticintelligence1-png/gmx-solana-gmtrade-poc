@@ -1,27 +1,422 @@
-//! c06da2 — the Solana-only half the writeup says to lead with: the market
-//! balance validation (`validate_market_balances`) reads the per-market
-//! INTERNAL counter `state.other.{long,short}_token_balance`, NOT the real SPL
-//! balance of the shared market vault.
+//! c06da2 — Incomplete payment-branch predicate in
+//! `CollateralProcessor::pay_for_fees_excluding_funding` + split
+//! `validate_market_balances` causes unbacked liability accounting &
+//! non-self-healing `InvalidTokenBalance` position-exit / liquidation freeze.
 //!
-//! Consequence: once a phantom-fee step has credited internal liabilities the
-//! vault can't back, a full close / `PositionCut(Liquidate)` reverts with
-//! `InvalidTokenBalance`, and — unlike EVM GMX, where anyone can ERC-20 a few
-//! wei into the vault to clear the shortfall — a direct SPL transfer into the
-//! Solana market vault does NOT touch the internal counter, so it cannot repair
-//! the state. Only the keeper-only `market_transfer_in` updates the counter.
-//!
-//! This test proves that decoupling at runtime against the real deployed
-//! `gmsol-store` program: a direct SPL donation moves real tokens into the
-//! vault while the internal counter stays put, and only the keeper instruction
-//! moves the counter.
+//! All three integration tests run against the real, unmodified `gmsol-store`
+//! BPF program (`Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo`) on a local
+//! validator with realistic mainnet-parity fee parameters (`0.05%` order fee,
+//! `37%` fee receiver factor, default `LiquidationFeeFactor = 0.20%`, default
+//! `MinCollateralFactorForLiquidation = 0.50%`) and natural ~10% price moves.
+
+use std::collections::HashMap;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use anchor_spl::associated_token::spl_associated_token_account::get_associated_token_address;
 use anchor_spl::token::TokenAccount;
-use gmsol_sdk::ops::MarketOps;
+use gmsol_chainlink_datastreams::chainlink_data_streams_report::{
+    feed_id::ID as ReportId, report::v3::ReportDataV3,
+};
+use gmsol_sdk::client::ops::OracleOps;
+use gmsol_sdk::client::pull_oracle::PullOraclePriceConsumer;
+use gmsol_sdk::constants::MARKET_USD_UNIT;
+use gmsol_sdk::ops::{ExchangeOps, MarketOps};
+use gmsol_sdk::Client;
+use gmsol_solana_utils::make_bundle_builder::MakeBundleBuilder;
+use gmsol_solana_utils::signer::SignerRef;
+use gmsol_utils::market::MarketConfigKey;
+use gmsol_utils::oracle::PriceProviderKind;
+use num_bigint::BigInt;
 use solana_sdk::pubkey::Pubkey;
 
-use crate::anchor_test::setup::{current_deployment, Deployment};
+use crate::anchor_test::setup::{current_deployment, CurrentOrderTimestamp, Deployment};
 
+/// Chainlink Data Streams feed id configured for `fETH` in the test deployment.
+const ETH_CHAINLINK_FEED_ID: [u8; 32] = [
+    0x00, 0x03, 0x59, 0x84, 0x3a, 0x54, 0x3e, 0xe2, 0xfe, 0x41, 0x4d, 0xc1, 0x4c, 0x7e, 0x79, 0x20,
+    0xef, 0x10, 0xf4, 0x37, 0x29, 0x90, 0xb7, 0x9d, 0x63, 0x61, 0xcd, 0xc0, 0xdd, 0x1b, 0xa7, 0x82,
+];
+
+/// Chainlink Data Streams feed id configured for `USDH` in the test deployment.
+const USDT_CHAINLINK_FEED_ID: [u8; 32] = [
+    0x00, 0x03, 0x28, 0x74, 0x07, 0x72, 0x16, 0x15, 0x59, 0x26, 0xe2, 0x6c, 0x15, 0x9c, 0x1c, 0x20,
+    0xa5, 0x72, 0x92, 0x13, 0x71, 0xd9, 0xde, 0x60, 0x5f, 0xe9, 0x63, 0x3e, 0x48, 0xd1, 0x36, 0xf9,
+];
+
+const USDH_PRICE_1E18: u128 = 1_000_000_000_000_000_000; // $1.00
+const FETH_ENTRY_PRICE_1E18: u128 = 1_500_000_000_000_000_000_000; // $1,500.00
+
+/// Mainnet-parity fee constants (`MARKET_USD_UNIT = 1e20` = 100%).
+const ORDER_FEE_5_BPS: u128 = 50_000_000_000_000_000; // 0.05%
+const ORDER_FEE_RECEIVER_37_PCT: u128 = 37_000_000_000_000_000_000; // 37%
+
+/// Build a full (uncompressed) Chainlink Data Streams V3 report blob accepted
+/// by the in-repo mock Chainlink verifier and decoded by `gmsol-store`.
+fn craft_full_report_v3(feed_id: [u8; 32], price_1e18: u128, ts: u32, expires_at: u32) -> Vec<u8> {
+    let p = BigInt::from(price_1e18);
+    let data = ReportDataV3 {
+        feed_id: ReportId(feed_id),
+        valid_from_timestamp: ts,
+        observations_timestamp: ts,
+        native_fee: BigInt::from(0u8),
+        link_fee: BigInt::from(0u8),
+        expires_at,
+        benchmark_price: p.clone(),
+        bid: p.clone(),
+        ask: p,
+    };
+    let blob = data.abi_encode().expect("abi encode v3 report");
+
+    let mut payload = Vec::with_capacity(96 + 64 + blob.len());
+    payload.extend_from_slice(&[0u8; 96]);
+    let mut offset = [0u8; 32];
+    offset[24..32].copy_from_slice(&128u64.to_be_bytes());
+    payload.extend_from_slice(&offset);
+    let mut length = [0u8; 32];
+    length[24..32].copy_from_slice(&(blob.len() as u64).to_be_bytes());
+    payload.extend_from_slice(&length);
+    payload.extend_from_slice(&blob);
+    payload
+}
+
+fn now_unix() -> u32 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as u32
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn init_and_post_feed(
+    client: &Client<SignerRef>,
+    store: &Pubkey,
+    verifier: &Pubkey,
+    access_controller: &Pubkey,
+    token: &Pubkey,
+    feed_id_bytes: [u8; 32],
+    index: u16,
+    price_1e18: u128,
+    ts: u32,
+    expires_at: u32,
+) -> eyre::Result<Pubkey> {
+    let feed_id = Pubkey::new_from_array(feed_id_bytes);
+    let (rpc, feed) = client.initialize_price_feed(
+        store,
+        index,
+        PriceProviderKind::ChainlinkDataStreams,
+        token,
+        &feed_id,
+    );
+    rpc.send().await?;
+    let report = craft_full_report_v3(feed_id_bytes, price_1e18, ts, expires_at);
+    client
+        .update_price_feed_with_chainlink(store, &feed, verifier, access_controller, &report)?
+        .send_without_preflight()
+        .await?;
+    Ok(feed)
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn execute_order_offline(
+    deployment: &Deployment,
+    keeper: &Client<SignerRef>,
+    store: &Pubkey,
+    oracle: &Pubkey,
+    verifier: &Pubkey,
+    access_controller: &Pubkey,
+    feth: &Pubkey,
+    usdh: &Pubkey,
+    order: &Pubkey,
+    feth_price_1e18: u128,
+    base_index: u16,
+) -> eyre::Result<()> {
+    let now = now_unix();
+    let expires_at = now + 86_400;
+    let feth_feed = init_and_post_feed(
+        keeper,
+        store,
+        verifier,
+        access_controller,
+        feth,
+        ETH_CHAINLINK_FEED_ID,
+        base_index,
+        feth_price_1e18,
+        now,
+        expires_at,
+    )
+    .await?;
+    let usdh_feed = init_and_post_feed(
+        keeper,
+        store,
+        verifier,
+        access_controller,
+        usdh,
+        USDT_CHAINLINK_FEED_ID,
+        base_index + 1,
+        USDH_PRICE_1E18,
+        now,
+        expires_at,
+    )
+    .await?;
+    let mut map: HashMap<Pubkey, Pubkey> = HashMap::new();
+    map.insert(Pubkey::new_from_array(ETH_CHAINLINK_FEED_ID), feth_feed);
+    map.insert(Pubkey::new_from_array(USDT_CHAINLINK_FEED_ID), usdh_feed);
+
+    let mut builder = keeper.execute_order(store, oracle, order, false)?;
+    builder
+        .add_alt(deployment.common_alt().clone())
+        .add_alt(deployment.market_alt().clone());
+    let mut exec = CurrentOrderTimestamp {
+        execute: &mut builder,
+        clock_client: keeper,
+    };
+    exec.process_feeds(PriceProviderKind::ChainlinkDataStreams, map)?;
+    exec.build()
+        .await?
+        .build()?
+        .send_all(false)
+        .await
+        .map_err(|(_, e)| e)?;
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn liquidate_offline(
+    deployment: &Deployment,
+    keeper: &Client<SignerRef>,
+    oracle: &Pubkey,
+    store: &Pubkey,
+    verifier: &Pubkey,
+    access_controller: &Pubkey,
+    feth: &Pubkey,
+    usdh: &Pubkey,
+    position: &Pubkey,
+    feth_price_1e18: u128,
+    base_index: u16,
+) -> eyre::Result<()> {
+    let now = now_unix();
+    let expires_at = now + 86_400;
+    let feth_feed = init_and_post_feed(
+        keeper,
+        store,
+        verifier,
+        access_controller,
+        feth,
+        ETH_CHAINLINK_FEED_ID,
+        base_index,
+        feth_price_1e18,
+        now,
+        expires_at,
+    )
+    .await?;
+    let usdh_feed = init_and_post_feed(
+        keeper,
+        store,
+        verifier,
+        access_controller,
+        usdh,
+        USDT_CHAINLINK_FEED_ID,
+        base_index + 1,
+        USDH_PRICE_1E18,
+        now,
+        expires_at,
+    )
+    .await?;
+    let mut map: HashMap<Pubkey, Pubkey> = HashMap::new();
+    map.insert(Pubkey::new_from_array(ETH_CHAINLINK_FEED_ID), feth_feed);
+    map.insert(Pubkey::new_from_array(USDT_CHAINLINK_FEED_ID), usdh_feed);
+
+    let mut builder = keeper.liquidate(oracle, position)?;
+    builder.recent_timestamp(Deployment::clock_timestamp(keeper).await?);
+    builder.add_alt(deployment.common_alt().clone());
+    builder.add_alt(deployment.market_alt().clone());
+    builder.process_feeds(PriceProviderKind::ChainlinkDataStreams, map)?;
+    builder
+        .build()
+        .await?
+        .build()?
+        .send_all(false)
+        .await
+        .map_err(|(_, e)| e)?;
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy)]
+struct ShortSideSnapshot {
+    primary_short: u128,
+    swap_impact_short: u128,
+    claimable_fee_short: u128,
+    expected_min_short: u128,
+    collateral_sum_short: u128,
+    counter_short: u64,
+    vault_balance: u64,
+}
+
+impl ShortSideSnapshot {
+    fn total_liabilities(&self) -> u128 {
+        self.expected_min_short + self.collateral_sum_short
+    }
+
+    fn deficit(&self) -> u128 {
+        self.total_liabilities()
+            .saturating_sub(self.counter_short as u128)
+    }
+}
+
+async fn snap_short_side(
+    keeper: &Client<SignerRef>,
+    store: &Pubkey,
+    market_token: &Pubkey,
+    usdh_vault: &Pubkey,
+) -> eyre::Result<ShortSideSnapshot> {
+    let m = keeper.market_by_token(store, market_token).await?;
+    let primary_short = m.state.pools.primary.pool.short_token_amount;
+    let swap_impact_short = m.state.pools.swap_impact.pool.short_token_amount;
+    let claimable_fee_short = m.state.pools.claimable_fee.pool.short_token_amount;
+    let expected_min_short = primary_short + swap_impact_short + claimable_fee_short;
+    let collateral_sum_short = m.state.pools.collateral_sum_for_long.pool.short_token_amount
+        + m.state.pools.collateral_sum_for_short.pool.short_token_amount;
+    let counter_short = m.state.other.short_token_balance;
+    let vault_balance = keeper
+        .account::<TokenAccount>(usdh_vault)
+        .await?
+        .map(|a| a.amount)
+        .unwrap_or(0);
+    Ok(ShortSideSnapshot {
+        primary_short,
+        swap_impact_short,
+        claimable_fee_short,
+        expected_min_short,
+        collateral_sum_short,
+        counter_short,
+        vault_balance,
+    })
+}
+
+fn assert_invalid_token_balance(err: &eyre::Report, context: &str) {
+    let msg = format!("{err:?}");
+    assert!(
+        msg.contains("InvalidTokenBalance")
+            || msg.contains("0x1776")
+            || msg.contains("6006")
+            || msg.contains("min token balance"),
+        "{context}: expected InvalidTokenBalance (AnchorError 6006 / 0x1776), got: {msg}"
+    );
+}
+
+/// Apply realistic mainnet-parity order fee config (`0.05%` order fee, `37%`
+/// fee receiver factor) while keeping default `LiquidationFeeFactor` (`0.20%`)
+/// and default `MinCollateralFactorForLiquidation` (`0.50%`) untouched.
+async fn configure_mainnet_parity_fees(
+    keeper: &Client<SignerRef>,
+    store: &Pubkey,
+    market_token: &Pubkey,
+) -> eyre::Result<()> {
+    for (key, val) in [
+        (
+            MarketConfigKey::OrderFeeFactorForPositiveImpact,
+            ORDER_FEE_5_BPS,
+        ),
+        (
+            MarketConfigKey::OrderFeeFactorForNegativeImpact,
+            ORDER_FEE_5_BPS,
+        ),
+        (
+            MarketConfigKey::OrderFeeReceiverFactor,
+            ORDER_FEE_RECEIVER_37_PCT,
+        ),
+    ] {
+        keeper
+            .update_market_config_by_key(store, market_token, key, &val)?
+            .send_without_preflight()
+            .await?;
+    }
+    Ok(())
+}
+
+/// Ensure the `fETH/fETH/USDH` market has realistic liquidity seeded if empty.
+#[allow(clippy::too_many_arguments)]
+async fn ensure_liquidity_seeded(
+    deployment: &Deployment,
+    user: &Client<SignerRef>,
+    keeper: &Client<SignerRef>,
+    store: &Pubkey,
+    oracle: &Pubkey,
+    verifier: &Pubkey,
+    access_controller: &Pubkey,
+    market_token: &Pubkey,
+    feth: &Pubkey,
+    usdh: &Pubkey,
+    usdh_vault: &Pubkey,
+    base_index: u16,
+) -> eyre::Result<()> {
+    let snap = snap_short_side(keeper, store, market_token, usdh_vault).await?;
+    if snap.primary_short > 0 {
+        return Ok(());
+    }
+
+    // Seed 100 fETH ($150,000) and 150,000 USDH ($150,000).
+    let long_seed = 100_000_000u64;
+    let short_seed = 150_000_000_000u64;
+    deployment
+        .mint_or_transfer_to_user("fETH", Deployment::DEFAULT_USER, long_seed)
+        .await?;
+    deployment
+        .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_USER, short_seed)
+        .await?;
+    let (rpc, deposit) = user
+        .create_deposit(store, market_token)
+        .long_token(long_seed, None, None)
+        .short_token(short_seed, None, None)
+        .build_with_address()
+        .await?;
+    rpc.send_without_preflight().await?;
+
+    let now = now_unix();
+    let expires_at = now + 86_400;
+    let feth_feed = init_and_post_feed(
+        keeper,
+        store,
+        verifier,
+        access_controller,
+        feth,
+        ETH_CHAINLINK_FEED_ID,
+        base_index,
+        FETH_ENTRY_PRICE_1E18,
+        now,
+        expires_at,
+    )
+    .await?;
+    let usdh_feed = init_and_post_feed(
+        keeper,
+        store,
+        verifier,
+        access_controller,
+        usdh,
+        USDT_CHAINLINK_FEED_ID,
+        base_index + 1,
+        USDH_PRICE_1E18,
+        now,
+        expires_at,
+    )
+    .await?;
+    let mut map: HashMap<Pubkey, Pubkey> = HashMap::new();
+    map.insert(Pubkey::new_from_array(ETH_CHAINLINK_FEED_ID), feth_feed);
+    map.insert(Pubkey::new_from_array(USDT_CHAINLINK_FEED_ID), usdh_feed);
+    let mut ed = keeper.execute_deposit(store, oracle, &deposit, false);
+    ed.process_feeds(PriceProviderKind::ChainlinkDataStreams, map)?;
+    ed.build()
+        .await?
+        .build()?
+        .send_all(false)
+        .await
+        .map_err(|(_, e)| e)?;
+    Ok(())
+}
+
+// ===========================================================================
+// Test 1: Direct SPL vault donation cannot repair `state.other.*_token_balance`
+// ===========================================================================
 #[tokio::test]
 async fn c06da2_spl_donation_cannot_repair_internal_counter() -> eyre::Result<()> {
     let deployment = current_deployment().await?;
@@ -60,17 +455,10 @@ async fn c06da2_spl_donation_cannot_repair_internal_counter() -> eyre::Result<()
 
     let (counter_0, vault_0) = read_counter("before donation").await?;
 
-    // ---- Direct SPL transfer straight into the shared market vault. ----
+    // Direct SPL transfer straight into the shared market vault.
     {
         use anchor_spl::token::{spl_token::instruction, ID};
-        let ix = instruction::transfer(
-            &ID,
-            &source,
-            &vault,
-            &keeper.payer(),
-            &[],
-            amount,
-        )?;
+        let ix = instruction::transfer(&ID, &source, &vault, &keeper.payer(), &[], amount)?;
         let sig = keeper
             .store_transaction()
             .pre_instruction(ix, true)
@@ -81,8 +469,6 @@ async fn c06da2_spl_donation_cannot_repair_internal_counter() -> eyre::Result<()
     }
 
     let (counter_1, vault_1) = read_counter("after SPL donation").await?;
-
-    // Real tokens arrived, but the internal counter the validation reads is unmoved.
     assert_eq!(
         vault_1,
         vault_0 + amount,
@@ -90,10 +476,10 @@ async fn c06da2_spl_donation_cannot_repair_internal_counter() -> eyre::Result<()
     );
     assert_eq!(
         counter_1, counter_0,
-        "the internal counter that validate_market_balances reads is UNCHANGED by a direct SPL donation -> a donation cannot repair the shortfall"
+        "the internal counter that validate_market_balances reads is UNCHANGED by a direct SPL donation"
     );
 
-    // ---- Keeper-only market_transfer_in: the ONLY path that moves the counter. ----
+    // Keeper-only `market_transfer_in`: the ONLY path that moves the counter.
     let sig = keeper
         .fund_market(store, market_token, &source, amount, Some(&feth.address))
         .await?
@@ -102,187 +488,375 @@ async fn c06da2_spl_donation_cannot_repair_internal_counter() -> eyre::Result<()
     tracing::info!(%sig, amount, "keeper executed market_transfer_in");
 
     let (counter_2, vault_2) = read_counter("after keeper market_transfer_in").await?;
-
     assert_eq!(
         counter_2,
         counter_1 + amount,
         "only the keeper-only market_transfer_in credits the internal counter"
     );
-    assert_eq!(vault_2, vault_1 + amount, "vault also rose by the keeper deposit");
+    assert_eq!(
+        vault_2,
+        vault_1 + amount,
+        "vault also rose by the keeper deposit"
+    );
 
     tracing::info!(
-        "c06da2 confirmed: a {} SPL donation left the internal counter at {} \
-         (vault rose to {}); only the keeper-only market_transfer_in moved the \
-         counter to {}. An ordinary user cannot clear an InvalidTokenBalance \
-         shortfall by donating -- the market is frozen until keeper intervention.",
-        amount, counter_1, vault_1, counter_2
+        "c06da2 donation test confirmed: {} SPL donation left internal counter at {} \
+         (vault={}); only keeper market_transfer_in moved counter to {}.",
+        amount,
+        counter_1,
+        vault_1,
+        counter_2
     );
 
     Ok(())
 }
 
 // ===========================================================================
-// c06da2 — the floor-to-zero phantom-fee *trigger*, driven end-to-end through
-// the real public order pipeline against the deployed `gmsol-store` program.
-//
-// `do_pay_for_cost` pays a cost in output -> collateral -> secondary order.
-// After output+collateral are drained it floors the residual into the
-// secondary (pnl) token:
-//
-//     remaining_in_secondary = floor(remaining_in_output * out_p / pnl_p)
-//
-// When `remaining_in_output * out_p < pnl_p` this is 0, the secondary branch
-// "pays" 0, `*cost` is set to 0, and `pay_for_cost` sees a zero cost: it never
-// raises `InsufficientFundsToPayForCosts`. The receive closure of
-// `pay_for_fees_excluding_funding` then takes its *first* branch
-// (`remaining_cost==0 && paid_secondary==0`) and credits the ENTIRE fee to the
-// pool + claimable-fee pool — even though the collateral only covered
-// `fee - residual`. The pool's internal counter rises by the full fee while the
-// vault only rose by `fee - residual`: a phantom credit of `residual` tokens.
-//
-// Because `validate_market_balances` compares the real vault balance against an
-// expected minimum derived from that internal counter with a STRICT `<`, even a
-// sub-unit phantom leaves the market unable to pass balance validation —
-// `InvalidTokenBalance` — and (per the donation test above) only the keeper-only
-// `market_transfer_in` can repair it.
-//
-// This test makes the phantom at runtime: it opens a long collateralised in the
-// cheap token (USDH) with the expensive token (fETH, priced 10x here) as the pnl
-// token, calibrates the exact on-chain close fee with a solvent full close, then
-// opens a second position whose collateral is one window below that fee so the
-// residual floors to zero.
-async fn execute_order_offline(
-    deployment: &Deployment,
-    keeper: &gmsol_sdk::Client<gmsol_solana_utils::signer::SignerRef>,
-    store: &Pubkey,
-    oracle: &Pubkey,
-    verifier: &Pubkey,
-    access_controller: &Pubkey,
-    feth: &Pubkey,
-    usdh: &Pubkey,
-    order: &Pubkey,
-    feth_price_1e18: u128,
-    base_index: u16,
-) -> eyre::Result<()> {
-    use crate::anchor_test::poc_c45f8b::{
-        init_and_post_feed, now_unix, ETH_CHAINLINK_FEED_ID, USDT_CHAINLINK_FEED_ID,
-    };
-    use crate::anchor_test::setup::CurrentOrderTimestamp;
-    use gmsol_sdk::client::pull_oracle::PullOraclePriceConsumer;
-    use gmsol_solana_utils::make_bundle_builder::MakeBundleBuilder;
-    use gmsol_sdk::ops::ExchangeOps;
-    use gmsol_utils::oracle::PriceProviderKind;
-    use std::collections::HashMap;
+// Test 2: Realistic, zero-cheat 2-position cascade — committed phantom fee
+// credit freezes an independent solvent trader's position exit until keeper
+// intervention (`market_transfer_in`).
+// ===========================================================================
+#[tokio::test]
+async fn c06da2_committed_phantom_credit_freezes_solvent_position() -> eyre::Result<()> {
+    let deployment = current_deployment().await?;
+    let _guard = deployment.use_accounts().await?;
+    let span = tracing::info_span!("c06da2_cascade");
+    let _enter = span.enter();
 
-    let now = now_unix();
-    let expires_at = now + 86_400;
-    let feth_feed = init_and_post_feed(
-        keeper, store, verifier, access_controller, feth, ETH_CHAINLINK_FEED_ID, base_index,
-        feth_price_1e18, now, expires_at,
+    let user_a = deployment.user_client(Deployment::DEFAULT_USER)?;
+    let user_b = deployment.user_client(Deployment::USER_1)?;
+    let keeper = deployment.user_client(Deployment::DEFAULT_KEEPER)?;
+    let store = &deployment.store;
+    let oracle = &deployment.oracle();
+    let verifier = &deployment.chainlink_verifier_program;
+    let access_controller = &deployment.chainlink_access_controller;
+
+    let market_token = deployment
+        .market_token("fETH", "fETH", "USDH")
+        .expect("fETH/fETH/USDH market token must exist");
+    let feth = deployment.token("fETH").expect("fETH must exist");
+    let usdh = deployment.token("USDH").expect("USDH must exist");
+    let usdh_vault = keeper.find_market_vault_address(store, &usdh.address);
+
+    // Realistic mainnet-parity fees ONLY (no LiquidationFeeFactor or MCFL overrides).
+    configure_mainnet_parity_fees(&keeper, store, market_token).await?;
+    ensure_liquidity_seeded(
+        &deployment,
+        &user_a,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        market_token,
+        &feth.address,
+        &usdh.address,
+        &usdh_vault,
+        200,
     )
     .await?;
-    let usdh_feed = init_and_post_feed(
-        keeper, store, verifier, access_controller, usdh, USDT_CHAINLINK_FEED_ID, base_index + 1,
-        1_000_000_000_000_000_000, now, expires_at,
+
+    let s0 = snap_short_side(&keeper, store, market_token, &usdh_vault).await?;
+    tracing::info!(
+        primary_short = s0.primary_short,
+        swap_impact_short = s0.swap_impact_short,
+        claimable_fee_short = s0.claimable_fee_short,
+        expected_min_short = s0.expected_min_short,
+        collateral_sum_short = s0.collateral_sum_short,
+        counter_short = s0.counter_short,
+        vault_balance = s0.vault_balance,
+        "STEP 0: initial zero-slack short-side state"
+    );
+    assert_eq!(
+        s0.counter_short as u128,
+        s0.total_liabilities(),
+        "market must start at literal zero slack on short (USDH) side"
+    );
+
+    let size_usd: u128 = 10 * MARKET_USD_UNIT; // $10.00 position size
+
+    // ---- Step 1 (Solvent Position B): USER_1 opens Long ($100 USDH col, $10 size) ----
+    let col_b: u64 = 100_000_000; // $100.00 USDH (6 dec)
+    deployment
+        .mint_or_transfer_to_user("USDH", Deployment::USER_1, col_b)
+        .await?;
+    let (rpc, order_b_open, pos_b) = user_b
+        .market_increase(store, market_token, false, col_b, true, size_usd)
+        .build_with_addresses()
+        .await?;
+    let pos_b = pos_b.expect("position B address");
+    rpc.send_without_preflight().await?;
+    execute_order_offline(
+        &deployment,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        &feth.address,
+        &usdh.address,
+        &order_b_open,
+        FETH_ENTRY_PRICE_1E18,
+        202,
     )
     .await?;
-    let mut map: HashMap<Pubkey, Pubkey> = HashMap::new();
-    map.insert(Pubkey::new_from_array(ETH_CHAINLINK_FEED_ID), feth_feed);
-    map.insert(Pubkey::new_from_array(USDT_CHAINLINK_FEED_ID), usdh_feed);
+    let pos_b_state = keeper.position(&pos_b).await?;
+    tracing::info!(
+        %pos_b,
+        collateral = pos_b_state.state.collateral_amount,
+        size_in_usd = pos_b_state.state.size_in_usd,
+        size_in_tokens = pos_b_state.state.size_in_tokens,
+        "STEP 1: USER_1 opened solvent Position B ($100 col, $10 size)"
+    );
 
-    let mut builder = keeper.execute_order(store, oracle, order, false)?;
-    builder
-        .add_alt(deployment.common_alt().clone())
-        .add_alt(deployment.market_alt().clone());
-    let mut exec = CurrentOrderTimestamp {
-        execute: &mut builder,
-        clock_client: keeper,
-    };
-    exec.process_feeds(PriceProviderKind::ChainlinkDataStreams, map)?;
-    exec.build().await?.build()?.send_all(false).await.map_err(|(_, e)| e)?;
-    Ok(())
-}
+    // ---- Step 2 (Calibrated Position A): DEFAULT_USER opens Long ($1.05 USDH col, $10 size) ----
+    let col_a: u64 = 1_050_000; // $1.05 USDH (6 dec); passes $1.00 min_collateral after 0.05% open fee + 0.20% liq fee buffer
+    deployment
+        .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_USER, col_a)
+        .await?;
+    let (rpc, order_a_open, pos_a) = user_a
+        .market_increase(store, market_token, false, col_a, true, size_usd)
+        .build_with_addresses()
+        .await?;
+    let pos_a = pos_a.expect("position A address");
+    rpc.send_without_preflight().await?;
+    execute_order_offline(
+        &deployment,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        &feth.address,
+        &usdh.address,
+        &order_a_open,
+        FETH_ENTRY_PRICE_1E18,
+        204,
+    )
+    .await?;
+    let pos_a_state = keeper.position(&pos_a).await?;
+    tracing::info!(
+        %pos_a,
+        collateral = pos_a_state.state.collateral_amount,
+        size_in_usd = pos_a_state.state.size_in_usd,
+        size_in_tokens = pos_a_state.state.size_in_tokens,
+        "STEP 2: DEFAULT_USER opened Position A ($1.05 col, $10 size)"
+    );
 
-async fn snap_usdh(
-    keeper: &gmsol_sdk::Client<gmsol_solana_utils::signer::SignerRef>,
-    store: &Pubkey,
-    market_token: &Pubkey,
-    vault: &Pubkey,
-) -> eyre::Result<(u128, u64, u64)> {
-    let m = keeper.market_by_token(store, market_token).await?;
-    let primary_short = m.state.pools.primary.pool.short_token_amount;
-    let counter_short = m.state.other.short_token_balance;
-    let v = keeper
-        .account::<TokenAccount>(vault)
+    // Compute natural ~10% fETH price drop so that after negative PnL,
+    // Position A's remaining collateral is ~4,500 raw USDH — strictly below the
+    // 0.05% ($0.005 = 5,000 raw USDH) close fee by ~500 raw USDH
+    // (0 < delta < feth_p / usdh_p ≈ 1,350), triggering floor-to-zero.
+    // Market price scale for 6-decimal token = 10^(20 - 6) = 10^14.
+    let target_rem_col: u128 = 4_500;
+    let target_loss_usdh: u128 = pos_a_state.state.collateral_amount - target_rem_col;
+    let target_pos_val_usd: u128 = pos_a_state.state.size_in_usd - target_loss_usdh * 100_000_000_000_000;
+    let target_feth_p_1e14: u128 = target_pos_val_usd / pos_a_state.state.size_in_tokens;
+    let feth_exit_price_1e18: u128 = target_feth_p_1e14 * 10_000;
+    tracing::info!(
+        feth_entry_price_1e18 = FETH_ENTRY_PRICE_1E18,
+        feth_exit_price_1e18,
+        target_loss_usdh,
+        target_rem_col,
+        "STEP 3: natural ~10% fETH drop calibrated for floor-to-zero window"
+    );
+
+    // ---- Step 3: Position A full market_decrease SUCCEEDS & commits phantom deficit ----
+    let (rpc, order_a_close) = user_a
+        .market_decrease(store, market_token, false, 0, true, size_usd)
+        .build_with_address()
+        .await?;
+    rpc.send_without_preflight().await?;
+    execute_order_offline(
+        &deployment,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        &feth.address,
+        &usdh.address,
+        &order_a_close,
+        feth_exit_price_1e18,
+        206,
+    )
+    .await?;
+
+    let s_after_a = snap_short_side(&keeper, store, market_token, &usdh_vault).await?;
+    let committed_deficit = s_after_a.deficit();
+    tracing::info!(
+        ?s_after_a,
+        total_liabilities = s_after_a.total_liabilities(),
+        committed_deficit,
+        "STEP 3 COMMITTED: Position A close succeeded on-chain (masked by USER_1 collateral); strict conservation broken"
+    );
+    assert!(
+        committed_deficit > 0,
+        "strict conservation must be broken: expected_min_short + collateral_sum_short > counter_short, got deficit=0 ({s_after_a:?})"
+    );
+    assert!(
+        committed_deficit < (feth_exit_price_1e18 / USDH_PRICE_1E18),
+        "committed deficit ({committed_deficit}) must be strictly inside the floor-to-zero window"
+    );
+
+    // ---- Step 4: Solvent USER_1 submits normal full market_decrease -> REVERTS InvalidTokenBalance ----
+    let (rpc, order_b_close) = user_b
+        .market_decrease(store, market_token, false, 0, true, size_usd)
+        .build_with_address()
+        .await?;
+    rpc.send_without_preflight().await?;
+
+    let step4_res = execute_order_offline(
+        &deployment,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        &feth.address,
+        &usdh.address,
+        &order_b_close,
+        feth_exit_price_1e18,
+        208,
+    )
+    .await;
+    let step4_err = step4_res.expect_err("Step 4: USER_1 solvent exit MUST revert with InvalidTokenBalance");
+    tracing::info!(error = %format!("{step4_err:?}"), "STEP 4 FROZEN: USER_1 solvent full close reverted");
+    assert_invalid_token_balance(&step4_err, "Step 4 (USER_1 solvent exit)");
+
+    // ---- Step 5: Direct SPL donation of 1,000,000 USDH fails to unfreeze USER_1 ----
+    let donation_amount: u64 = 1_000_000;
+    deployment
+        .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_USER, donation_amount)
+        .await?;
+    let user_a_usdh_ata = get_associated_token_address(&user_a.payer(), &usdh.address);
+    {
+        use anchor_spl::token::{spl_token::instruction, ID};
+        let ix = instruction::transfer(
+            &ID,
+            &user_a_usdh_ata,
+            &usdh_vault,
+            &user_a.payer(),
+            &[],
+            donation_amount,
+        )?;
+        let sig = user_a
+            .store_transaction()
+            .pre_instruction(ix, true)
+            .send_without_preflight()
+            .await
+            .map_err(|e| eyre::eyre!("SPL donation failed: {e}"))?;
+        tracing::info!(%sig, donation_amount, "STEP 5: donated 1,000,000 USDH directly to market vault");
+    }
+
+    let s_after_donation = snap_short_side(&keeper, store, market_token, &usdh_vault).await?;
+    tracing::info!(?s_after_donation, "STEP 5 STATE after direct SPL donation");
+    assert_eq!(
+        s_after_donation.vault_balance,
+        s_after_a.vault_balance + donation_amount,
+        "vault balance must increase by direct SPL donation"
+    );
+    assert_eq!(
+        s_after_donation.counter_short, s_after_a.counter_short,
+        "internal short_token_balance counter MUST remain unchanged after direct SPL donation"
+    );
+
+    let step5_res = execute_order_offline(
+        &deployment,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        &feth.address,
+        &usdh.address,
+        &order_b_close,
+        feth_exit_price_1e18,
+        210,
+    )
+    .await;
+    let step5_err = step5_res.expect_err("Step 5: USER_1 solvent exit MUST STILL revert after SPL donation");
+    tracing::info!(error = %format!("{step5_err:?}"), "STEP 5 STILL FROZEN: SPL donation did not clear InvalidTokenBalance");
+    assert_invalid_token_balance(&step5_err, "Step 5 (after SPL donation)");
+
+    // ---- Step 6: Privileged MARKET_KEEPER calls market_transfer_in -> USER_1 unfreezes & exits ----
+    let topup_amount = committed_deficit as u64;
+    deployment
+        .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_KEEPER, topup_amount)
+        .await?;
+    let keeper_usdh_ata = get_associated_token_address(&keeper.payer(), &usdh.address);
+    let sig = keeper
+        .fund_market(
+            store,
+            market_token,
+            &keeper_usdh_ata,
+            topup_amount,
+            Some(&usdh.address),
+        )
+        .await?
+        .send()
+        .await?;
+    tracing::info!(%sig, topup_amount, "STEP 6: MARKET_KEEPER executed market_transfer_in for exact deficit");
+
+    let user_b_usdh_ata = get_associated_token_address(&user_b.payer(), &usdh.address);
+    let user_b_usdh_before = keeper
+        .account::<TokenAccount>(&user_b_usdh_ata)
         .await?
         .map(|a| a.amount)
         .unwrap_or(0);
-    Ok((primary_short, counter_short, v))
-}
 
-async fn liquidate_offline(
-    deployment: &Deployment,
-    keeper: &gmsol_sdk::Client<gmsol_solana_utils::signer::SignerRef>,
-    oracle: &Pubkey,
-    store: &Pubkey,
-    verifier: &Pubkey,
-    access_controller: &Pubkey,
-    feth: &Pubkey,
-    usdh: &Pubkey,
-    position: &Pubkey,
-    feth_price_1e18: u128,
-    base_index: u16,
-) -> eyre::Result<()> {
-    use crate::anchor_test::poc_c45f8b::{
-        init_and_post_feed, now_unix, ETH_CHAINLINK_FEED_ID, USDT_CHAINLINK_FEED_ID,
-    };
-    use gmsol_sdk::client::pull_oracle::PullOraclePriceConsumer;
-    use gmsol_sdk::ops::ExchangeOps;
-    use gmsol_solana_utils::make_bundle_builder::MakeBundleBuilder;
-    use gmsol_utils::oracle::PriceProviderKind;
-    use std::collections::HashMap;
-
-    let now = now_unix();
-    let expires_at = now + 86_400;
-    let feth_feed = init_and_post_feed(
-        keeper, store, verifier, access_controller, feth, ETH_CHAINLINK_FEED_ID, base_index,
-        feth_price_1e18, now, expires_at,
+    execute_order_offline(
+        &deployment,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        &feth.address,
+        &usdh.address,
+        &order_b_close,
+        feth_exit_price_1e18,
+        212,
     )
     .await?;
-    let usdh_feed = init_and_post_feed(
-        keeper, store, verifier, access_controller, usdh, USDT_CHAINLINK_FEED_ID, base_index + 1,
-        1_000_000_000_000_000_000, now, expires_at,
-    )
-    .await?;
-    let mut map: HashMap<Pubkey, Pubkey> = HashMap::new();
-    map.insert(Pubkey::new_from_array(ETH_CHAINLINK_FEED_ID), feth_feed);
-    map.insert(Pubkey::new_from_array(USDT_CHAINLINK_FEED_ID), usdh_feed);
 
-    let mut builder = keeper.liquidate(oracle, position)?;
-    builder.recent_timestamp(Deployment::clock_timestamp(keeper).await?);
-    builder.add_alt(deployment.common_alt().clone());
-    builder.add_alt(deployment.market_alt().clone());
-    builder.process_feeds(PriceProviderKind::ChainlinkDataStreams, map)?;
-    builder.build().await?.build()?.send_all(false).await.map_err(|(_, e)| e)?;
+    let user_b_usdh_after = keeper
+        .account::<TokenAccount>(&user_b_usdh_ata)
+        .await?
+        .map(|a| a.amount)
+        .unwrap_or(0);
+    let returned_to_user_b = user_b_usdh_after - user_b_usdh_before;
+    let s_final = snap_short_side(&keeper, store, market_token, &usdh_vault).await?;
+    tracing::info!(
+        user_b_usdh_before,
+        user_b_usdh_after,
+        returned_to_user_b,
+        ?s_final,
+        "STEP 6 RECOVERED: USER_1 solvent exit succeeded ONLY after keeper market_transfer_in"
+    );
+    assert!(
+        returned_to_user_b > 90_000_000,
+        "USER_1 must receive their solvent collateral back (> $90 USDH), got {returned_to_user_b}"
+    );
+    assert_eq!(
+        s_final.deficit(),
+        0,
+        "short-side deficit must be 0 after exact keeper top-up and USER_1 exit"
+    );
+
     Ok(())
 }
 
+// ===========================================================================
+// Test 3: Realistic sole-position liquidation (col_other == 0) with 0.05%
+// order fees, default 0.20% liquidation fee, default 0.50% MCFL, and a
+// natural ~9.8% price drop reverts with `InvalidTokenBalance` (`0x1776`).
+// ===========================================================================
 #[tokio::test]
-async fn c06da2_floor_to_zero_phantom_credit_freezes_market() -> eyre::Result<()> {
-    use crate::anchor_test::poc_c45f8b::{
-        init_and_post_feed, now_unix, ETH_CHAINLINK_FEED_ID, USDT_CHAINLINK_FEED_ID,
-    };
-    use gmsol_sdk::client::pull_oracle::PullOraclePriceConsumer;
-    use gmsol_sdk::constants::MARKET_USD_UNIT;
-    use gmsol_sdk::ops::ExchangeOps;
-    use gmsol_solana_utils::make_bundle_builder::MakeBundleBuilder;
-    use gmsol_utils::market::MarketConfigKey;
-    use gmsol_utils::oracle::PriceProviderKind;
-    use std::collections::HashMap;
-
+async fn c06da2_sole_position_liquidation_reverts_invalid_token_balance() -> eyre::Result<()> {
     let deployment = current_deployment().await?;
     let _guard = deployment.use_accounts().await?;
-    let span = tracing::info_span!("c06da2_floor_to_zero");
+    let span = tracing::info_span!("c06da2_sole_liq");
     let _enter = span.enter();
 
     let user = deployment.user_client(Deployment::DEFAULT_USER)?;
@@ -299,221 +873,115 @@ async fn c06da2_floor_to_zero_phantom_credit_freezes_market() -> eyre::Result<()
     let usdh = deployment.token("USDH").expect("USDH must exist");
     let usdh_vault = keeper.find_market_vault_address(store, &usdh.address);
 
-    // fETH (the long position's pnl token) priced 10x vs USDH $1 (the
-    // collateral/output token) => floor-to-zero window ~15_000 USDH base units.
-    let feth_price: u128 = 15_000_000_000_000_000_000_000;
-    let window_residual: u64 = 7_500;
-    let size: u128 = 10_000 * MARKET_USD_UNIT; // $10,000
-
-    // ---- Zero every cost except the liquidation fee. ----
-    for (key, val) in [
-        (MarketConfigKey::OrderFeeFactorForPositiveImpact, 0u128),
-        (MarketConfigKey::OrderFeeFactorForNegativeImpact, 0u128),
-        (MarketConfigKey::OrderFeeReceiverFactor, 0u128),
-        (MarketConfigKey::LiquidationFeeReceiverFactor, 0u128),
-        (MarketConfigKey::LiquidationFeeFactor, MARKET_USD_UNIT / 2), // 50%
-        (MarketConfigKey::BorrowingFeeFactorForLong, 0u128),
-        (MarketConfigKey::BorrowingFeeFactorForShort, 0u128),
-        (MarketConfigKey::FundingFeeFactor, 0u128),
-        (MarketConfigKey::PositionImpactPositiveFactor, 0u128),
-        (MarketConfigKey::PositionImpactNegativeFactor, 0u128),
-    ] {
-        keeper
-            .update_market_config_by_key(store, market_token, key, &val)?
-            .send_without_preflight()
-            .await?;
-    }
-    tracing::info!("zeroed order/borrowing/funding/impact; liquidation fee factor = 50%");
-
-    // ---- Seed liquidity. ----
-    deployment
-        .mint_or_transfer_to_user("fETH", Deployment::DEFAULT_USER, 60_000_000)
-        .await?;
-    deployment
-        .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_USER, 300_000_000_000)
-        .await?;
-    let (rpc, deposit) = user
-        .create_deposit(store, market_token)
-        .long_token(6_000_000, None, None)
-        .short_token(90_000_000_000, None, None)
-        .build_with_address()
-        .await?;
-    rpc.send_without_preflight().await?;
-    {
-        let now = now_unix();
-        let expires_at = now + 86_400;
-        let feth_feed = init_and_post_feed(
-            &keeper, store, verifier, access_controller, &feth.address,
-            ETH_CHAINLINK_FEED_ID, 200, feth_price, now, expires_at,
-        )
-        .await?;
-        let usdh_feed = init_and_post_feed(
-            &keeper, store, verifier, access_controller, &usdh.address,
-            USDT_CHAINLINK_FEED_ID, 201, 1_000_000_000_000_000_000, now, expires_at,
-        )
-        .await?;
-        let mut map: HashMap<Pubkey, Pubkey> = HashMap::new();
-        map.insert(Pubkey::new_from_array(ETH_CHAINLINK_FEED_ID), feth_feed);
-        map.insert(Pubkey::new_from_array(USDT_CHAINLINK_FEED_ID), usdh_feed);
-        let mut ed = keeper.execute_deposit(store, oracle, &deposit, false);
-        ed.process_feeds(PriceProviderKind::ChainlinkDataStreams, map)?;
-        ed.build().await?.build()?.send_all(false).await.map_err(|(_, e)| e)?;
-    }
-    tracing::info!("seeded the fETH/USDH market with liquidity");
-
-    // ---- CALIBRATION: open a well-collateralised long, force it liquidatable,
-    // liquidate it solvently and read the exact on-chain liquidation fee. ----
-    let (rpc, order_cal, position_cal) = user
-        .market_increase(store, market_token, false, 9_000_000_000, true, size)
-        .build_with_addresses()
-        .await?;
-    let position_cal = position_cal.expect("calibration position");
-    rpc.send_without_preflight().await?;
-    execute_order_offline(
-        &deployment, &keeper, store, oracle, verifier, access_controller,
-        &feth.address, &usdh.address, &order_cal, feth_price, 202,
+    // Realistic mainnet-parity fees ONLY (default LiquidationFeeFactor = 0.20%,
+    // default MinCollateralFactorForLiquidation = 0.50%).
+    configure_mainnet_parity_fees(&keeper, store, market_token).await?;
+    ensure_liquidity_seeded(
+        &deployment,
+        &user,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        market_token,
+        &feth.address,
+        &usdh.address,
+        &usdh_vault,
+        300,
     )
     .await?;
 
-    // Force liquidatable without any price move (the keeper's own trick from order.rs).
-    keeper
-        .update_market_config_by_key(
-            store, market_token, MarketConfigKey::MinCollateralFactorForLiquidation, &MARKET_USD_UNIT,
-        )?
-        .send_without_preflight()
-        .await?;
-
-    let s_before_cal = snap_usdh(&keeper, store, market_token, &usdh_vault).await?;
-    liquidate_offline(
-        &deployment, &keeper, oracle, store, verifier, access_controller,
-        &feth.address, &usdh.address, &position_cal, feth_price, 204,
-    )
-    .await?;
-    let s_after_cal = snap_usdh(&keeper, store, market_token, &usdh_vault).await?;
-    let liq_fee = (s_after_cal.0 - s_before_cal.0) as u64;
-    tracing::info!(liq_fee, "CALIBRATION: measured on-chain liquidation fee (USDH base units)");
-
-    // ---- TRIGGER: open a long whose collateral is one window below the
-    // liquidation fee, force it liquidatable, liquidate it. The residual floors
-    // to zero -> the full fee is credited to the pool though the vault is short. ----
-    let c_trig = liq_fee - window_residual;
-    tracing::info!(
-        c_trig, liq_fee, window_residual,
-        "opening the trigger position; its liquidation fee residual should floor to zero"
-    );
-    let (rpc, order_trig, position_trig) = user
-        .market_increase(store, market_token, false, c_trig, true, size)
-        .build_with_addresses()
-        .await?;
-    let position_trig = position_trig.expect("trigger position");
-    rpc.send_without_preflight().await?;
-    execute_order_offline(
-        &deployment, &keeper, store, oracle, verifier, access_controller,
-        &feth.address, &usdh.address, &order_trig, feth_price, 206,
-    )
-    .await?;
-
-    let before_liq = snap_usdh(&keeper, store, market_token, &usdh_vault).await?;
-    tracing::info!(
-        primary_short = before_liq.0, counter_short = before_liq.1, vault = before_liq.2,
-        "STATE before the trigger liquidation"
+    let s0 = snap_short_side(&keeper, store, market_token, &usdh_vault).await?;
+    tracing::info!(?s0, "SOLE-LIQ STEP 0: zero-slack short-side state with col_other == 0");
+    assert_eq!(s0.collateral_sum_short, 0, "no other position should hold USDH collateral");
+    assert_eq!(
+        s0.counter_short as u128,
+        s0.expected_min_short,
+        "market must have literal zero slack on short (USDH) side"
     );
 
-    let liq_result = liquidate_offline(
-        &deployment, &keeper, oracle, store, verifier, access_controller,
-        &feth.address, &usdh.address, &position_trig, feth_price, 208,
+    let size_usd: u128 = 10 * MARKET_USD_UNIT; // $10.00
+    let col_a: u64 = 1_050_000; // $1.05 USDH
+    deployment
+        .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_USER, col_a)
+        .await?;
+    let (rpc, order_open, pos_a) = user
+        .market_increase(store, market_token, false, col_a, true, size_usd)
+        .build_with_addresses()
+        .await?;
+    let pos_a = pos_a.expect("sole position address");
+    rpc.send_without_preflight().await?;
+    execute_order_offline(
+        &deployment,
+        &keeper,
+        store,
+        oracle,
+        verifier,
+        access_controller,
+        &feth.address,
+        &usdh.address,
+        &order_open,
+        FETH_ENTRY_PRICE_1E18,
+        302,
+    )
+    .await?;
+
+    let pos_state = keeper.position(&pos_a).await?;
+    tracing::info!(
+        %pos_a,
+        collateral = pos_state.state.collateral_amount,
+        size_in_usd = pos_state.state.size_in_usd,
+        size_in_tokens = pos_state.state.size_in_tokens,
+        "SOLE-LIQ STEP 1: opened sole Long position ($1.05 col, $10 size)"
+    );
+
+    // Under default LiquidationFeeFactor (0.20% = 20,000 raw USDH) + 0.05%
+    // order fee (5,000 raw USDH), total close+liquidation fee is ~25,000 raw
+    // USDH. Calibrate a natural ~9.8% fETH drop so remaining collateral after
+    // negative PnL is ~24,500 raw USDH:
+    //   - Strictly below default MCFL (0.50% * $10 = $0.05 = 50,000 raw USDH)
+    //     and default MinCollateralValue ($1.00) -> naturally liquidatable.
+    //   - Strictly below the ~25,000 fee by ~500 raw USDH -> floors to 0 in
+    //     secondary token (fETH ≈ $1,353), minting +delta phantom liability.
+    //   - Because col_other == 0, `validate_market_balances` reverts the
+    //     liquidation itself with `InvalidTokenBalance` (`0x1776`).
+    let target_rem_col: u128 = 24_500;
+    let target_loss_usdh: u128 = pos_state.state.collateral_amount - target_rem_col;
+    let target_pos_val_usd: u128 =
+        pos_state.state.size_in_usd - target_loss_usdh * 100_000_000_000_000;
+    let target_feth_p_1e14: u128 = target_pos_val_usd / pos_state.state.size_in_tokens;
+    let feth_liq_price_1e18: u128 = target_feth_p_1e14 * 10_000;
+    tracing::info!(
+        feth_entry_price_1e18 = FETH_ENTRY_PRICE_1E18,
+        feth_liq_price_1e18,
+        target_loss_usdh,
+        target_rem_col,
+        "SOLE-LIQ STEP 2: natural ~9.8% fETH drop calibrated for liquidation floor-to-zero"
+    );
+
+    let liq_res = liquidate_offline(
+        &deployment,
+        &keeper,
+        oracle,
+        store,
+        verifier,
+        access_controller,
+        &feth.address,
+        &usdh.address,
+        &pos_a,
+        feth_liq_price_1e18,
+        304,
     )
     .await;
-
-    match &liq_result {
-        Err(e) => {
-            let msg = format!("{e:?}");
-            tracing::info!(error = %msg, "the trigger liquidation reverted");
-            assert!(
-                msg.contains("InvalidTokenBalance")
-                    || msg.contains("min token balance")
-                    || msg.contains("collateral amount"),
-                "the trigger liquidation should revert via balance validation, got: {msg}"
-            );
-            tracing::info!(
-                "c06da2 TRIGGER confirmed: the floor-to-zero phantom credit makes the \
-                 liquidation fail the on-chain balance validation (InvalidTokenBalance). \
-                 Per the donation test, only the keeper-only market_transfer_in repairs it."
-            );
-        }
-        Ok(()) => {
-            let after_liq = snap_usdh(&keeper, store, market_token, &usdh_vault).await?;
-            let primary_credited = after_liq.0 - before_liq.0;
-            tracing::info!(
-                primary_short = after_liq.0, counter_short = after_liq.1, vault = after_liq.2,
-                primary_credited, "STATE after the trigger liquidation"
-            );
-            assert!(
-                primary_credited >= liq_fee as u128,
-                "the pool was credited the full liquidation fee ({liq_fee}) despite the \
-                 collateral being one window short: credited {primary_credited}"
-            );
-            tracing::info!(
-                phantom = window_residual,
-                "c06da2 TRIGGER confirmed: liquidation over-credited the pool by the phantom \
-                 residual; now proving a later op is frozen"
-            );
-
-            deployment
-                .mint_or_transfer_to_user("fETH", Deployment::DEFAULT_USER, 1_000_000)
-                .await?;
-            deployment
-                .mint_or_transfer_to_user("USDH", Deployment::DEFAULT_USER, 1_000_000)
-                .await?;
-            let (rpc, dep2) = user
-                .create_deposit(store, market_token)
-                .long_token(1_000_000, None, None)
-                .short_token(1_000_000, None, None)
-                .build_with_address()
-                .await?;
-            rpc.send_without_preflight().await?;
-            let now = now_unix();
-            let expires_at = now + 86_400;
-            let feth_feed = init_and_post_feed(
-                &keeper, store, verifier, access_controller, &feth.address,
-                ETH_CHAINLINK_FEED_ID, 210, feth_price, now, expires_at,
-            )
-            .await?;
-            let usdh_feed = init_and_post_feed(
-                &keeper, store, verifier, access_controller, &usdh.address,
-                USDT_CHAINLINK_FEED_ID, 211, 1_000_000_000_000_000_000, now, expires_at,
-            )
-            .await?;
-            let mut map: HashMap<Pubkey, Pubkey> = HashMap::new();
-            map.insert(Pubkey::new_from_array(ETH_CHAINLINK_FEED_ID), feth_feed);
-            map.insert(Pubkey::new_from_array(USDT_CHAINLINK_FEED_ID), usdh_feed);
-            let mut ed = keeper.execute_deposit(store, oracle, &dep2, false);
-            ed.process_feeds(PriceProviderKind::ChainlinkDataStreams, map)?;
-            let later = ed.build().await?.build()?.send_all(false).await.map_err(|(_, e)| e);
-            let msg = format!("{later:?}");
-            tracing::info!(result = %msg, "later deposit after the phantom credit");
-            assert!(
-                later.is_err()
-                    && (msg.contains("InvalidTokenBalance")
-                        || msg.contains("min token balance")
-                        || msg.contains("collateral amount")),
-                "a later market op must revert via the balance validation; got: {msg}"
-            );
-            tracing::info!(
-                "c06da2 TRIGGER confirmed: after the floor-to-zero phantom credit a subsequent \
-                 market op reverts with InvalidTokenBalance. Only keeper market_transfer_in repairs it."
-            );
-        }
-    }
-
-    // Restore the liquidation factor.
-    keeper
-        .update_market_config_by_key(
-            store, market_token, MarketConfigKey::MinCollateralFactorForLiquidation,
-            &(MARKET_USD_UNIT / 200),
-        )?
-        .send_without_preflight()
-        .await?;
+    let liq_err = liq_res.expect_err(
+        "sole-position PositionCut(Liquidate) MUST revert with InvalidTokenBalance",
+    );
+    tracing::info!(
+        error = %format!("{liq_err:?}"),
+        "SOLE-LIQ CONFIRMED: PositionCut(Liquidate) reverted with InvalidTokenBalance (0x1776)"
+    );
+    assert_invalid_token_balance(&liq_err, "sole-position PositionCut(Liquidate)");
 
     Ok(())
 }

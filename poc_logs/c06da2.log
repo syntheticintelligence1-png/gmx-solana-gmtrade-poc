@@ -1,7 +1,7 @@
 
 Found a 'test' script in the Anchor.toml. Running it as a test suite!
 
-Running test suite: "/home/ubuntu/repos/gmx-solana/Anchor.toml"
+Running test suite: "/home/ubuntu/repos/gmx-solana-gmtrade-poc/Anchor.toml"
 
 warning: unused workspace dependency `anchor-syn`
   --> Cargo.toml:20:1
@@ -130,8 +130,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/solana-utils/src/program_trait.rs:37:27
    |
-37 | ...on(&self, args: impl InstructionData) -> InstructionBuilder<Self>
-   |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+37 |     fn anchor_instruction(&self, args: impl InstructionData) -> InstructionBuilder<Self>
+   |                           ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -142,10 +142,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/solana-utils/src/make_bundle_builder/mod.rs:100:36
     |
-100 | ...(bundle: BundleBuilder<C>) -> OnceMakeBundleBuilder<'_, C> {
-    |             ^^^^^^^^^^^^^^^^                           ^^ the same lifetime is elided here
-    |             |
-    |             the lifetime is hidden here
+100 | pub fn once_make_bundle<C>(bundle: BundleBuilder<C>) -> OnceMakeBundleBuilder<'_, C> {
+    |                                    ^^^^^^^^^^^^^^^^                           ^^ the same lifetime is elided here
+    |                                    |
+    |                                    the lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: consistently use `'_`
@@ -157,10 +157,10 @@ warning: `gmsol-solana-utils` (lib) generated 3 warnings (run `cargo fix --lib -
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/decode/src/decoder/decoder_impl/solana_decoder.rs:88:32
    |
-88 | ..._transaction(&self) -> Result<DecodedTransaction, DecodeError> {
-   |                 ^^^^^            ^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |                 |
-   |                 the lifetime is elided here
+88 |     pub fn decoded_transaction(&self) -> Result<DecodedTransaction, DecodeError> {
+   |                                ^^^^^            ^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                                |
+   |                                the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
@@ -187,8 +187,8 @@ warning: `gmsol-decode` (lib) generated 2 warnings (run `cargo fix --lib -p gmso
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/builders/store_program.rs:57:24
    |
-57 | ...tion(&self, args: impl InstructionData) -> InstructionBuilder {
-   |         ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+57 |     pub fn instruction(&self, args: impl InstructionData) -> InstructionBuilder {
+   |                        ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
@@ -214,8 +214,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/exchange/mod.rs:69:23
    |
-69 | ...it(&self, store: &Pubkey, market_token: &Pubkey) -> CreateDepositBuilder<C>;
-   |       ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+69 |     fn create_deposit(&self, store: &Pubkey, market_token: &Pubkey) -> CreateDepositBuilder<C>;
+   |                       ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -241,8 +241,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/exchange/mod.rs:79:22
    |
-79 | ...it(&self, store: &Pubkey, deposit: &Pubkey) -> CloseDepositBuilder<C>;
-   |       ^^^^^ the lifetime is elided here           ^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+79 |     fn close_deposit(&self, store: &Pubkey, deposit: &Pubkey) -> CloseDepositBuilder<C>;
+   |                      ^^^^^ the lifetime is elided here           ^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -283,8 +283,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/exchange/mod.rs:99:25
    |
-99 | ...al(&self, store: &Pubkey, withdrawal: &Pubkey) -> CloseWithdrawalBuilder<C>;
-   |       ^^^^^ the lifetime is elided here              ^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+99 |     fn close_withdrawal(&self, store: &Pubkey, withdrawal: &Pubkey) -> CloseWithdrawalBuilder<C>;
+   |                         ^^^^^ the lifetime is elided here              ^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -504,8 +504,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:351:20
     |
-351 | ...er(&self, order: &Pubkey) -> crate::Result<CloseOrderBuilder<C>>;
-    |       ^^^^^ the lifetime is elided here       ^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+351 |     fn close_order(&self, order: &Pubkey) -> crate::Result<CloseOrderBuilder<C>>;
+    |                    ^^^^^ the lifetime is elided here       ^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -605,10 +605,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:399:26
     |
-399 | ...osit(&self, glv_deposit: &Pubkey) -> CloseGlvDepositBuilder<C>;
-    |         ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-    |         |
-    |         the lifetime is elided here
+399 |     fn close_glv_deposit(&self, glv_deposit: &Pubkey) -> CloseGlvDepositBuilder<C>;
+    |                          ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -649,8 +649,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:418:29
     |
-418 | ...al(&self, glv_withdrawal: &Pubkey) -> CloseGlvWithdrawalBuilder<C>;
-    |       ^^^^^ the lifetime is elided here  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+418 |     fn close_glv_withdrawal(&self, glv_withdrawal: &Pubkey) -> CloseGlvWithdrawalBuilder<C>;
+    |                             ^^^^^ the lifetime is elided here  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -691,10 +691,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:437:24
     |
-437 | ...hift(&self, glv_shift: &Pubkey) -> CloseGlvShiftBuilder<C>;
-    |         ^^^^^                         ^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-    |         |
-    |         the lifetime is elided here
+437 |     fn close_glv_shift(&self, glv_shift: &Pubkey) -> CloseGlvShiftBuilder<C>;
+    |                        ^^^^^                         ^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -765,8 +765,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:469:23
     |
-469 | ...it(&self, store: &Pubkey, market_token: &Pubkey) -> CreateDepositBuilder<C> {
-    |       ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+469 |     fn create_deposit(&self, store: &Pubkey, market_token: &Pubkey) -> CreateDepositBuilder<C> {
+    |                       ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -792,8 +792,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:483:22
     |
-483 | ...it(&self, store: &Pubkey, deposit: &Pubkey) -> CloseDepositBuilder<C> {
-    |       ^^^^^ the lifetime is elided here           ^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+483 |     fn close_deposit(&self, store: &Pubkey, deposit: &Pubkey) -> CloseDepositBuilder<C> {
+    |                      ^^^^^ the lifetime is elided here           ^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -834,8 +834,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:506:25
     |
-506 | ...al(&self, store: &Pubkey, withdrawal: &Pubkey) -> CloseWithdrawalBuilder<C> {
-    |       ^^^^^ the lifetime is elided here              ^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+506 |     fn close_withdrawal(&self, store: &Pubkey, withdrawal: &Pubkey) -> CloseWithdrawalBuilder<C> {
+    |                         ^^^^^ the lifetime is elided here              ^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -950,8 +950,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:602:20
     |
-602 | ...er(&self, order: &Pubkey) -> crate::Result<CloseOrderBuilder<C>> {
-    |       ^^^^^ the lifetime is elided here       ^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+602 |     fn close_order(&self, order: &Pubkey) -> crate::Result<CloseOrderBuilder<C>> {
+    |                    ^^^^^ the lifetime is elided here       ^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -1052,10 +1052,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:694:26
     |
-694 | ...osit(&self, glv_deposit: &Pubkey) -> CloseGlvDepositBuilder<C> {
-    |         ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-    |         |
-    |         the lifetime is elided here
+694 |     fn close_glv_deposit(&self, glv_deposit: &Pubkey) -> CloseGlvDepositBuilder<C> {
+    |                          ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -1096,8 +1096,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:717:29
     |
-717 | ...al(&self, glv_withdrawal: &Pubkey) -> CloseGlvWithdrawalBuilder<C> {
-    |       ^^^^^ the lifetime is elided here  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+717 |     fn close_glv_withdrawal(&self, glv_withdrawal: &Pubkey) -> CloseGlvWithdrawalBuilder<C> {
+    |                             ^^^^^ the lifetime is elided here  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -1138,10 +1138,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/exchange/mod.rs:748:24
     |
-748 | ...hift(&self, glv_shift: &Pubkey) -> CloseGlvShiftBuilder<C> {
-    |         ^^^^^                         ^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-    |         |
-    |         the lifetime is elided here
+748 |     fn close_glv_shift(&self, glv_shift: &Pubkey) -> CloseGlvShiftBuilder<C> {
+    |                        ^^^^^                         ^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -1230,7 +1230,7 @@ warning: hiding a lifetime that's elided elsewhere is confusing
 49 |         &self,
    |         ^^^^^ the lifetime is elided here
 ...
-57 |     ) -> impl Future<Output = crate::Result<(TransactionBuilder<C>, Pubk...
+57 |     ) -> impl Future<Output = crate::Result<(TransactionBuilder<C>, Pubkey)>>;
    |                                              ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
@@ -2247,8 +2247,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/gt.rs:41:36
    |
-41 | ...ow(&self, store: &Pubkey, window: u32) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here      ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+41 |     fn gt_set_exchange_time_window(&self, store: &Pubkey, window: u32) -> TransactionBuilder<C>;
+   |                                    ^^^^^ the lifetime is elided here      ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2439,8 +2439,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/gt.rs:201:36
     |
-201 | ...ow(&self, store: &Pubkey, window: u32) -> TransactionBuilder<C> {
-    |       ^^^^^ the lifetime is elided here      ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+201 |     fn gt_set_exchange_time_window(&self, store: &Pubkey, window: u32) -> TransactionBuilder<C> {
+    |                                    ^^^^^ the lifetime is elided here      ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2586,8 +2586,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/role.rs:10:20
    |
-10 | ...le(&self, store: &Pubkey, role: &str) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+10 |     fn enable_role(&self, store: &Pubkey, role: &str) -> TransactionBuilder<C>;
+   |                    ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2598,8 +2598,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/role.rs:13:21
    |
-13 | ...le(&self, store: &Pubkey, role: &str) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+13 |     fn disable_role(&self, store: &Pubkey, role: &str) -> TransactionBuilder<C>;
+   |                     ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2610,8 +2610,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/role.rs:16:19
    |
-16 | ...le(&self, store: &Pubkey, user: &Pubkey, role: &str) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+16 |     fn grant_role(&self, store: &Pubkey, user: &Pubkey, role: &str) -> TransactionBuilder<C>;
+   |                   ^^^^^ the lifetime is elided here                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2622,8 +2622,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/role.rs:19:20
    |
-19 | ...le(&self, store: &Pubkey, user: &Pubkey, role: &str) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+19 |     fn revoke_role(&self, store: &Pubkey, user: &Pubkey, role: &str) -> TransactionBuilder<C>;
+   |                    ^^^^^ the lifetime is elided here                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2634,8 +2634,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/role.rs:23:20
    |
-23 | ...le(&self, store: &Pubkey, role: &str) -> TransactionBuilder<C> {
-   |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+23 |     fn enable_role(&self, store: &Pubkey, role: &str) -> TransactionBuilder<C> {
+   |                    ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2646,8 +2646,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/role.rs:35:21
    |
-35 | ...le(&self, store: &Pubkey, role: &str) -> TransactionBuilder<C> {
-   |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+35 |     fn disable_role(&self, store: &Pubkey, role: &str) -> TransactionBuilder<C> {
+   |                     ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2658,8 +2658,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/role.rs:46:19
    |
-46 | ...le(&self, store: &Pubkey, user: &Pubkey, role: &str) -> TransactionBuilder<C> {
-   |       ^^^^^ the lifetime is elided here                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+46 |     fn grant_role(&self, store: &Pubkey, user: &Pubkey, role: &str) -> TransactionBuilder<C> {
+   |                   ^^^^^ the lifetime is elided here                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2670,8 +2670,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/role.rs:59:20
    |
-59 | ...le(&self, store: &Pubkey, user: &Pubkey, role: &str) -> TransactionBuilder<C> {
-   |       ^^^^^ the lifetime is elided here                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+59 |     fn revoke_role(&self, store: &Pubkey, user: &Pubkey, role: &str) -> TransactionBuilder<C> {
+   |                    ^^^^^ the lifetime is elided here                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2712,10 +2712,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/store.rs:26:31
    |
-26 | ...uthority(&self, store: &Pubkey) -> TransactionBuilder<C>;
-   |             ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |             |
-   |             the lifetime is elided here
+26 |     fn accept_store_authority(&self, store: &Pubkey) -> TransactionBuilder<C>;
+   |                               ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                               |
+   |                               the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2726,8 +2726,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/store.rs:29:26
    |
-29 | ...er(&self, store: &Pubkey, new_receiver: &Pubkey) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+29 |     fn transfer_receiver(&self, store: &Pubkey, new_receiver: &Pubkey) -> TransactionBuilder<C>;
+   |                          ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2738,8 +2738,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/store.rs:32:22
    |
-32 | ...ap(&self, store: &Pubkey, token_map: &Pubkey) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+32 |     fn set_token_map(&self, store: &Pubkey, token_map: &Pubkey) -> TransactionBuilder<C>;
+   |                      ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2764,8 +2764,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/store.rs:42:19
    |
-42 | ...nt(&self, rent_receiver: &Pubkey, destination: &Pubkey) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here                       ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+42 |     fn claim_rent(&self, rent_receiver: &Pubkey, destination: &Pubkey) -> TransactionBuilder<C>;
+   |                   ^^^^^ the lifetime is elided here                       ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2776,10 +2776,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/store.rs:45:35
    |
-45 | ...ted_slot(&self, store: &Pubkey) -> TransactionBuilder<C>;
-   |             ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |             |
-   |             the lifetime is elided here
+45 |     fn update_last_restarted_slot(&self, store: &Pubkey) -> TransactionBuilder<C>;
+   |                                   ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                                   |
+   |                                   the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2820,10 +2820,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/store.rs:95:31
    |
-95 | ...uthority(&self, store: &Pubkey) -> TransactionBuilder<C> {
-   |             ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |             |
-   |             the lifetime is elided here
+95 |     fn accept_store_authority(&self, store: &Pubkey) -> TransactionBuilder<C> {
+   |                               ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                               |
+   |                               the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2834,8 +2834,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/store.rs:104:26
     |
-104 | ...er(&self, store: &Pubkey, new_receiver: &Pubkey) -> TransactionBuilder<C> {
-    |       ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+104 |     fn transfer_receiver(&self, store: &Pubkey, new_receiver: &Pubkey) -> TransactionBuilder<C> {
+    |                          ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2846,8 +2846,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/store.rs:114:22
     |
-114 | ...ap(&self, store: &Pubkey, token_map: &Pubkey) -> TransactionBuilder<C> {
-    |       ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+114 |     fn set_token_map(&self, store: &Pubkey, token_map: &Pubkey) -> TransactionBuilder<C> {
+    |                      ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2872,8 +2872,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/store.rs:134:19
     |
-134 | ...nt(&self, rent_receiver: &Pubkey, destination: &Pubkey) -> TransactionBuilder<C> {
-    |       ^^^^^ the lifetime is elided here                       ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+134 |     fn claim_rent(&self, rent_receiver: &Pubkey, destination: &Pubkey) -> TransactionBuilder<C> {
+    |                   ^^^^^ the lifetime is elided here                       ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -2884,10 +2884,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/store.rs:145:35
     |
-145 | ...ted_slot(&self, store: &Pubkey) -> TransactionBuilder<C> {
-    |             ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-    |             |
-    |             the lifetime is elided here
+145 |     fn update_last_restarted_slot(&self, store: &Pubkey) -> TransactionBuilder<C> {
+    |                                   ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                                   |
+    |                                   the lifetime is elided here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3153,8 +3153,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/user.rs:41:21
    |
-41 | ...er(&self, store: &Pubkey) -> crate::Result<TransactionBuilder<C>>;
-   |       ^^^^^ the lifetime is elided here       ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+41 |     fn prepare_user(&self, store: &Pubkey) -> crate::Result<TransactionBuilder<C>>;
+   |                     ^^^^^ the lifetime is elided here       ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3300,8 +3300,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/user.rs:150:21
     |
-150 | ...er(&self, store: &Pubkey) -> crate::Result<TransactionBuilder<C>> {
-    |       ^^^^^ the lifetime is elided here       ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+150 |     fn prepare_user(&self, store: &Pubkey) -> crate::Result<TransactionBuilder<C>> {
+    |                     ^^^^^ the lifetime is elided here       ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3417,8 +3417,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/timelock.rs:31:32
    |
-31 | ...ay(&self, store: &Pubkey, delta: u32) -> TransactionBuilder<C>;
-   |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+31 |     fn increase_timelock_delay(&self, store: &Pubkey, delta: u32) -> TransactionBuilder<C>;
+   |                                ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3579,8 +3579,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/timelock.rs:135:32
     |
-135 | ...ay(&self, store: &Pubkey, delta: u32) -> TransactionBuilder<C> {
-    |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+135 |     fn increase_timelock_delay(&self, store: &Pubkey, delta: u32) -> TransactionBuilder<C> {
+    |                                ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3726,10 +3726,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/treasury.rs:42:26
    |
-42 | ...nfig(&self, store: &Pubkey) -> TransactionBuilder<C, Pubkey>;
-   |         ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |         |
-   |         the lifetime is elided here
+42 |     fn initialize_config(&self, store: &Pubkey) -> TransactionBuilder<C, Pubkey>;
+   |                          ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                          |
+   |                          the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3755,8 +3755,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/treasury.rs:52:22
    |
-52 | ...or(&self, store: &Pubkey, factor: u128) -> crate::Result<TransactionBuilder<C>>;
-   |       ^^^^^ the lifetime is elided here                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+52 |     fn set_gt_factor(&self, store: &Pubkey, factor: u128) -> crate::Result<TransactionBuilder<C>>;
+   |                      ^^^^^ the lifetime is elided here                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3842,11 +3842,11 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:96:9
     |
- 96 | ...   &self,
-    |       ^^^^^ the lifetime is elided here
+ 96 |         &self,
+    |         ^^^^^ the lifetime is elided here
 ...
-102 | ... -> impl Future<Output = crate::Result<TransactionBuilder<C, Pubkey>>>;
-    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+102 |     ) -> impl Future<Output = crate::Result<TransactionBuilder<C, Pubkey>>>;
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3887,8 +3887,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:126:26
     |
-126 | ...er(&self, store: &Pubkey, new_receiver: &Pubkey) -> TransactionBuilder<C>;
-    |       ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+126 |     fn transfer_receiver(&self, store: &Pubkey, new_receiver: &Pubkey) -> TransactionBuilder<C>;
+    |                          ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3899,8 +3899,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:129:28
     |
-129 | ...rd(&self, store: &Pubkey, factors: Vec<u128>) -> TransactionBuilder<C>;
-    |       ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+129 |     fn set_referral_reward(&self, store: &Pubkey, factors: Vec<u128>) -> TransactionBuilder<C>;
+    |                            ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3926,11 +3926,11 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:142:9
     |
-142 | ...   &self,
-    |       ^^^^^ the lifetime is elided here
+142 |         &self,
+    |         ^^^^^ the lifetime is elided here
 ...
-146 | ... -> impl Future<Output = crate::Result<TransactionBuilder<C, Pubkey>>>;
-    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+146 |     ) -> impl Future<Output = crate::Result<TransactionBuilder<C, Pubkey>>>;
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -3986,11 +3986,11 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:188:9
     |
-188 | ...   &self,
-    |       ^^^^^ the lifetime is elided here
+188 |         &self,
+    |         ^^^^^ the lifetime is elided here
 ...
-195 | ... -> impl Future<Output = crate::Result<TransactionBuilder<C, Pubkey>>>;
-    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+195 |     ) -> impl Future<Output = crate::Result<TransactionBuilder<C, Pubkey>>>;
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4016,10 +4016,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:207:26
     |
-207 | ...nfig(&self, store: &Pubkey) -> TransactionBuilder<C, Pubkey> {
-    |         ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-    |         |
-    |         the lifetime is elided here
+207 |     fn initialize_config(&self, store: &Pubkey) -> TransactionBuilder<C, Pubkey> {
+    |                          ^^^^^                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4045,8 +4045,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:239:22
     |
-239 | ...or(&self, store: &Pubkey, factor: u128) -> crate::Result<TransactionBuilder<C>> {
-    |       ^^^^^ the lifetime is elided here                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+239 |     fn set_gt_factor(&self, store: &Pubkey, factor: u128) -> crate::Result<TransactionBuilder<C>> {
+    |                      ^^^^^ the lifetime is elided here                     ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4177,8 +4177,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:478:26
     |
-478 | ...er(&self, store: &Pubkey, new_receiver: &Pubkey) -> TransactionBuilder<C> {
-    |       ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+478 |     fn transfer_receiver(&self, store: &Pubkey, new_receiver: &Pubkey) -> TransactionBuilder<C> {
+    |                          ^^^^^ the lifetime is elided here                ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4189,8 +4189,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/ops/treasury.rs:494:28
     |
-494 | ...rd(&self, store: &Pubkey, factors: Vec<u128>) -> TransactionBuilder<C> {
-    |       ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+494 |     fn set_referral_reward(&self, store: &Pubkey, factors: Vec<u128>) -> TransactionBuilder<C> {
+    |                            ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4306,8 +4306,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/competition.rs:13:31
    |
-13 | ...on(&self, params: &CompetitionParams) -> TransactionBuilder<C, Pubkey>;
-   |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+13 |     fn initialize_competition(&self, params: &CompetitionParams) -> TransactionBuilder<C, Pubkey>;
+   |                               ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4333,10 +4333,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/competition.rs:23:26
    |
-23 | ...cipant(&self, competition: &Pubkey) -> TransactionBuilder<C>;
-   |           ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |           |
-   |           the lifetime is elided here
+23 |     fn close_participant(&self, competition: &Pubkey) -> TransactionBuilder<C>;
+   |                          ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                          |
+   |                          the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4347,8 +4347,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/competition.rs:27:31
    |
-27 | ...on(&self, params: &CompetitionParams) -> TransactionBuilder<C, Pubkey> {
-   |       ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+27 |     fn initialize_competition(&self, params: &CompetitionParams) -> TransactionBuilder<C, Pubkey> {
+   |                               ^^^^^ the lifetime is elided here     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4374,10 +4374,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/competition.rs:62:26
    |
-62 | ...cipant(&self, competition: &Pubkey) -> TransactionBuilder<C> {
-   |           ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |           |
-   |           the lifetime is elided here
+62 |     fn close_participant(&self, competition: &Pubkey) -> TransactionBuilder<C> {
+   |                          ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                          |
+   |                          the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4388,8 +4388,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/alt.rs:46:19
    |
-46 | ...lt(&self) -> impl Future<Output = crate::Result<(TransactionBuilder<C>, P...
-   |       ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+46 |     fn create_alt(&self) -> impl Future<Output = crate::Result<(TransactionBuilder<C>, Pubkey)>>;
+   |                   ^^^^^ the lifetime is elided here             ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4443,10 +4443,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/alt.rs:85:25
    |
-85 | ...eate_alt(&self) -> crate::Result<(TransactionBuilder<C>, Pubkey)> {
-   |             ^^^^^                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |             |
-   |             the lifetime is elided here
+85 |     async fn create_alt(&self) -> crate::Result<(TransactionBuilder<C>, Pubkey)> {
+   |                         ^^^^^                    ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                         |
+   |                         the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4500,8 +4500,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
  --> crates/sdk/src/client/ops/system.rs:9:17
   |
-9 | ...er(&self, to: &Pubkey, lamports: u64) -> crate::Result<TransactionBuilder<C>>;
-  |       ^^^^^ the lifetime is elided here                   ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+9 |     fn transfer(&self, to: &Pubkey, lamports: u64) -> crate::Result<TransactionBuilder<C>>;
+  |                 ^^^^^ the lifetime is elided here                   ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
   |
   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -4512,8 +4512,8 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/ops/system.rs:13:17
    |
-13 | ...er(&self, to: &Pubkey, lamports: u64) -> crate::Result<TransactionBuilder<C>> {
-   |       ^^^^^ the lifetime is elided here                   ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+13 |     fn transfer(&self, to: &Pubkey, lamports: u64) -> crate::Result<TransactionBuilder<C>> {
+   |                 ^^^^^ the lifetime is elided here                   ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -5049,11 +5049,11 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/pyth/pull_oracle/wormhole/mod.rs:45:9
    |
-45 | ...   &self,
-   |       ^^^^^ the lifetime is elided here
+45 |         &self,
+   |         ^^^^^ the lifetime is elided here
 ...
-48 | ... -> impl Future<Output = crate::Result<TransactionBuilder<C, Pubkey>>>;
-   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+48 |     ) -> impl Future<Output = crate::Result<TransactionBuilder<C, Pubkey>>>;
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -5094,10 +5094,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/pyth/pull_oracle/wormhole/mod.rs:66:26
    |
-66 | ...ed_vaa(&self, encoded_vaa: &Pubkey) -> TransactionBuilder<C>;
-   |           ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |           |
-   |           the lifetime is elided here
+66 |     fn close_encoded_vaa(&self, encoded_vaa: &Pubkey) -> TransactionBuilder<C>;
+   |                          ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                          |
+   |                          the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -5153,10 +5153,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
    --> crates/sdk/src/client/pyth/pull_oracle/wormhole/mod.rs:143:26
     |
-143 | ..._vaa(&self, encoded_vaa: &Pubkey) -> TransactionBuilder<C> {
-    |         ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-    |         |
-    |         the lifetime is elided here
+143 |     fn close_encoded_vaa(&self, encoded_vaa: &Pubkey) -> TransactionBuilder<C> {
+    |                          ^^^^^                           ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
     |
     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -5181,10 +5181,10 @@ help: use `'_` for type paths
 warning: hiding a lifetime that's elided elsewhere is confusing
   --> crates/sdk/src/client/pyth/pull_oracle/receiver/mod.rs:83:21
    |
-83 | ...rent(&self, price_update: &Pubkey) -> TransactionBuilder<C> {
-   |         ^^^^^                            ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
-   |         |
-   |         the lifetime is elided here
+83 |     fn reclaim_rent(&self, price_update: &Pubkey) -> TransactionBuilder<C> {
+   |                     ^^^^^                            ^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                     |
+   |                     the lifetime is elided here
    |
    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
 help: use `'_` for type paths
@@ -5251,11 +5251,12 @@ help: use `'_` for type paths
 
 warning: `gmsol-sdk` (lib) generated 344 warnings (run `cargo fix --lib -p gmsol-sdk` to apply 344 suggestions)
 warning: `gmsol-store` (lib) generated 4 warnings (run `cargo fix --lib -p gmsol-store` to apply 4 suggestions)
+   Compiling gmsol-tests v0.12.0 (/home/ubuntu/repos/gmx-solana-gmtrade-poc/tests)
 warning: trailing semicolon in macro used in expression position
-    --> tests/anchor_test/setup.rs:2854:13
+    --> tests/anchor_test/setup.rs:2851:13
      |
-2854 | ...   eyre::bail!("confirmed Config creation failed readback: {reason}")
-     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2851 |             eyre::bail!("confirmed Config creation failed readback: {reason}")
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
      |
      = note: macro invocations at the end of a block are treated as expressions
      = note: to ignore the value produced by the macro, add a semicolon after the invocation of `bail`
@@ -5264,134 +5265,106 @@ warning: trailing semicolon in macro used in expression position
      = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
      = note: this warning originates in the macro `eyre::bail` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-warning: unused import: `gmsol_programs::anchor_lang`
-  --> tests/anchor_test/poc_fd2a68.rs:24:5
-   |
-24 | use gmsol_programs::anchor_lang;
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   |
-   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-
-warning: unused import: `gmsol_programs::anchor_lang`
-  --> tests/anchor_test/poc_a65655.rs:19:5
-   |
-19 | use gmsol_programs::anchor_lang;
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-warning: unused import: `MarketOps`
-  --> tests/anchor_test/poc_a65655.rs:21:35
-   |
-21 | use gmsol_sdk::ops::{ExchangeOps, MarketOps};
-   |                                   ^^^^^^^^^
-
-warning: `gmsol-tests` (test "anchor") generated 4 warnings (run `cargo fix --test "anchor" -p gmsol-tests` to apply 3 suggestions)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+warning: `gmsol-tests` (test "anchor") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.43s
      Running anchor.rs (target/debug/build/gmsol-tests/f7b23d1c1b2a827e/out/anchor-f7b23d1c1b2a827e)
 
-running 2 tests
-[2m2026-12-09T13:50:19.074109Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m created an ALT for common addresses [3mcommon_alt[0m[2m=[0m5j1tY81YVsgKSzTbCimCKXpFGmFSAEwip5VUBTz85Vw7 [3msignature[0m[2m=[0m4UbNGUEjfzRoUMRUSXHH6mTvCWPaYYUzw5Fb1MfwdzG4MkaYBr4ptuwaGFGS5dYqwsTqTJtcytx3WY7iEMyPEAJ9
-[2m2026-12-09T13:50:19.580399Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m created an ALT for market addresses [3mmarket_alt[0m[2m=[0mJ2SC6eyjF2ga4L7LRNYffS1QrPRHCDo2q8E8Q2zspwL5 [3msignature[0m[2m=[0m28N4S4u3U2UmtaWdDvxD77MWUSKvxmcWz9AaPLzoQYyT2pznhgABrQVLm3yBmmEq4Msykx45napjGNXsRVYP6ron
-[2m2026-12-09T13:50:19.591882Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m [Setting up everything...]
-[2m2026-12-09T13:50:20.101063Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized chainlink mock [3msignature[0m[2m=[0m3Bg6Z9p72aUEcKmwkTLtijA2Y659fPxVHFx8P144Z1L5qYTcH6QjnY94LSBxK2hH1Nkb8VyssPAxDUMik8P6gVfE
-[2m2026-12-09T13:50:20.101329Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m added a new user [3mname[0m[2m=[0muser_0 [3mpubkey[0m[2m=[0mHDsNx1K1C2TXHDugP1UgEzi2J5jxPeQwsq778VrqrqHb
-[2m2026-12-09T13:50:20.101460Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m added a new user [3mname[0m[2m=[0muser_1 [3mpubkey[0m[2m=[0m5LMSgB4XmzQ3RVE6KqvHh6QK3jho9eVsttdwS6UtTfXA
-[2m2026-12-09T13:50:20.101580Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m added a new user [3mname[0m[2m=[0mkeeper [3mpubkey[0m[2m=[0mCkGzFnGkuYAmdueuW6pFkFYqyvMnarPaitUWU4GScoaU
-[2m2026-12-09T13:50:20.102964Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m before funding users: 499999999994609720 [3mpayer[0m[2m=[0m4VxX8Bad3jYPRWLLzTyQG3MAMSqxeqtccMS7fGbQCdhQ
-[2m2026-12-09T13:50:20.103033Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funding user with lamports 2000000000 [3muser[0m[2m=[0m5LMSgB4XmzQ3RVE6KqvHh6QK3jho9eVsttdwS6UtTfXA
-[2m2026-12-09T13:50:20.103128Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funding user with lamports 2000000000 [3muser[0m[2m=[0mCkGzFnGkuYAmdueuW6pFkFYqyvMnarPaitUWU4GScoaU
-[2m2026-12-09T13:50:20.103155Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funding user with lamports 2000000000 [3muser[0m[2m=[0mHDsNx1K1C2TXHDugP1UgEzi2J5jxPeQwsq778VrqrqHb
-[2m2026-12-09T13:50:20.103177Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funding user with lamports 2000000000 [3muser[0m[2m=[0mFVe6awU2f1p8ny4rZtCyTR7UKjJNvJ54cxw4HgBFzymn
-[2m2026-12-09T13:50:20.608531Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funded users with [
-    3SgCHuCM19kjfc4AyvBBsBvPuKEZPYsMmg5kDixzYt1rZxut6hPTXAZzH8fgLWEDsfYEKQu9PxjVVUxHq8asTbCr,
+running 3 tests
+test anchor_test::poc_c06da2::c06da2_committed_phantom_credit_freezes_solvent_position ... [2m2026-12-09T16:16:37.096160Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m created an ALT for common addresses [3mcommon_alt[0m[2m=[0m6ssre5B8pjBiCb38fJU77onoJwbj3yGLHkekAiwirfVz [3msignature[0m[2m=[0mM8ZYBUKjtC7aekdezA5zsghTSiyeJHGphyHDfLKxXUGnETngcZN2qP2EYpr4KAgpjdNbCtKVzsXTC8CE24Yf8Lw
+[2m2026-12-09T16:16:37.601865Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m created an ALT for market addresses [3mmarket_alt[0m[2m=[0m3yw2PdjRYHV2MRPjiNuyPrGudLrYfKoMc7PPAQcdWMrU [3msignature[0m[2m=[0m4hQC6yRP6kRovVwX5kkk1vipFDhJp9ADqtGYKAqrDzKJADVkDVKebSAFnj1de2siZMvhymBQPzGpKNF8NsnKYmts
+[2m2026-12-09T16:16:37.613035Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m [Setting up everything...]
+[2m2026-12-09T16:16:38.121646Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized chainlink mock [3msignature[0m[2m=[0m3NR5gvLsdjZcKbTcmaJfjnKDRTNgLaHrTJF4jM4kT7nYMRLhJQSdRocRGZ5Zcb3UkbYatwXD1eyqaQHznRTVtdRC
+[2m2026-12-09T16:16:38.121817Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m added a new user [3mname[0m[2m=[0muser_0 [3mpubkey[0m[2m=[0mAYj2y4VNe6quyQzcjxxmJuzaE25WhqjF61WP3wRFP441
+[2m2026-12-09T16:16:38.121961Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m added a new user [3mname[0m[2m=[0muser_1 [3mpubkey[0m[2m=[0mE1qJH8i3YNEtVtwZby9E8Um2E12UaQDHnBAWg8kX4Vya
+[2m2026-12-09T16:16:38.122069Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m added a new user [3mname[0m[2m=[0mkeeper [3mpubkey[0m[2m=[0mHaqxdCSETBVLMSnNejzz5rerzQ72ZPahW1MjHkftBcPW
+[2m2026-12-09T16:16:38.122933Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m before funding users: 499999999994609720 [3mpayer[0m[2m=[0mFNvAQ2r5mxKQH8i6FMen8MfQ88Cf6rbWPpnnEmf7uYMJ
+[2m2026-12-09T16:16:38.122980Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funding user with lamports 2000000000 [3muser[0m[2m=[0mAYj2y4VNe6quyQzcjxxmJuzaE25WhqjF61WP3wRFP441
+[2m2026-12-09T16:16:38.123070Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funding user with lamports 2000000000 [3muser[0m[2m=[0mE1qJH8i3YNEtVtwZby9E8Um2E12UaQDHnBAWg8kX4Vya
+[2m2026-12-09T16:16:38.123096Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funding user with lamports 2000000000 [3muser[0m[2m=[0mHaqxdCSETBVLMSnNejzz5rerzQ72ZPahW1MjHkftBcPW
+[2m2026-12-09T16:16:38.123122Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funding user with lamports 2000000000 [3muser[0m[2m=[0mBrL6saay6UvLDQzfqQgKnDmH1B4ntrutb9MJi9zugDeW
+[2m2026-12-09T16:16:38.627876Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m funded users with [
+    4J2BXsAhmYbn2KXqkryexqAPaiYmZhT29ZoK8ioEqKiFLdATT6G2vLAdbGSFgqyNMDvUJemityzL9Se3morBPLAc,
 ]
-[2m2026-12-09T13:50:20.610164Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account CPwS7Zi9PPRouf2w7rwLm3amXSMxwrLoooWynk9eHT3k [3mname[0m[2m=[0mfBTC
-[2m2026-12-09T13:50:20.610305Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account CyNdfZibB1kHKWNaVXAmfeKuje6sWSSTbz2DW4qHTwL6 [3mname[0m[2m=[0mfETH
-[2m2026-12-09T13:50:20.610337Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account EuqsDKXQiwQKrLkBRV1ErAziPrapzKKZ3jjko6s8beYn [3mname[0m[2m=[0mUSDH
-[2m2026-12-09T13:50:20.610363Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account G28Mh9D2mNEqVFTN9agF9zcYsWsVj2ZvvRmEvFhXn1F6 [3mname[0m[2m=[0mqBTC
-[2m2026-12-09T13:50:20.610390Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account BiAMq3wYRqhnXa33sHYv9EGt7kgnRvyHnWkqyayLPEXT [3mname[0m[2m=[0mUSDG
-[2m2026-12-09T13:50:21.119354Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m created tokens with [
-    4K3yoDJ7hGFH6diuLUiGqRfHDL1fMNc44b9oKx6RCFa5KPvrKutLQgB7BLthokbo77T7HXEnoy6ErEFcp9Gy63xe,
+[2m2026-12-09T16:16:38.629482Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account GYnxEkUyv76PC56y2faQn8bBAYMx115LvF8KbfY6p1hW [3mname[0m[2m=[0mfETH
+[2m2026-12-09T16:16:38.629577Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account GXJTgKtkko23pxJeAPqvjJiNkbCKqXAEb3F2HehjKQvp [3mname[0m[2m=[0mqBTC
+[2m2026-12-09T16:16:38.629605Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account 2iqUAoTrcKZKVyroZ9h5Snu8CRFpZJvE2VYtzcQ9Lrfb [3mname[0m[2m=[0mUSDG
+[2m2026-12-09T16:16:38.629631Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account 2SCmDTryGoFjyhRiN4HgUKACHyYUEgz9JE4CMzkAg3WT [3mname[0m[2m=[0mUSDH
+[2m2026-12-09T16:16:38.629658Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m creating mint account 7qXKCZWbus5GnygNz688ZteF7iUJxXTSFoYqcBvse3kp [3mname[0m[2m=[0mfBTC
+[2m2026-12-09T16:16:39.138301Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m created tokens with [
+    3H3MF8p1hRVuDLD9B1TL8kcTf44Twbe197hxCqzsMkMTAz1n6ezTqjqohzA2WUsezqV3nhH9UE5ucsixh6KGi1hd,
 ]
-[2m2026-12-09T13:50:22.183828Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized store with txns: [
-    2FHNxtVDMqdjKrnuhifH7pCQ8K2k24eQYtMa5JvPySciqoK7Eb2wMU2XjLzqmqhnQUrSdYgtK7mLkFmUAs9VQd86,
-    3cMWroBChXfoJ9F34XSn2ARUqdF3quazny7gosDVK2TntxsotvjxWHnYZxwDp3PxHdfmKuz1paQiQUpHBNHZW1Km,
+[2m2026-12-09T16:16:40.194616Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized store with txns: [
+    59YK8iufgPhcZR1ufE2r82qazitSr6Erfu3585CTAsc1FqBQELz3tXwaQGfHHxosYWPYGoHLwRXR5ujGJDqF5Yp7,
+    3W1yPKtDikmr3KadUeQktfmLLLS8T4nWG3LqbQi9dBYnLsFJjmqipZSTvX2SSRVNqTzsDDVcC9spM7xYx54HHCCU,
 ]
-[2m2026-12-09T13:50:24.212903Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized token map with txns: [
-    61muJqHFM4o1riTMhQo6vdHNsM8AMmLU4WzKzRCjiqfZ1689NFTCaB8p3pgBdptXnFoEQ2pCusPNDZtrWMtpKYMA,
-    58bqLHrf3HkzKPU2F4YG9x7NC4UjLh1qrpHY6N8zZZVuafgHk1t99GdMRoUGtdZd9Yhstk3pwcrLddqcbn9YoGCH,
-    5yABVGyVzDhxduuukf4rvDZ4SzhKxi5ytVDsvG1CraaiGkMqn9xargQEzp9MyEee81aFsocoBLNmuKuLM5P9k1PL,
-    27KdNefv9LjoRNcPi6ucDEukYwYVpQieqDAM8yJYjWQjMpAdRiofLTJe8umd1jwg57ft1Qrw3nXdqJjM1Jwz4VK4,
+[2m2026-12-09T16:16:42.217252Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized token map with txns: [
+    wqNia1qPrDiGkxo47DQ5nt2yFHbwo9kg7xLzCPkeCCpmRGHLMViDeqhpe61PqYpDgCAU8NHrw8ZPFCo8ogE2XxA,
+    271BtmuxM2heG3WsFvRQWVCdKNJULEiuW5BZzmbWZg1r559JfANdJnFgERj95K9ZjWjcbp7UUS8tfveexEzni8R8,
+    XckPjKrpXuojUfjsg2yyv9m2F9WyJyWuiAnezRyztcPF6aEaouUczE9m77ppqLfBCKWLRf7DxYMzxnKgmf14Zyc,
+    4CCtHwJ4oQu5sPA5VfHNLJLG4vsRxqeBzQwdGziAMcxzAYGbwexwT6xHLaEkKz4VNp1dFsyBTBcnJDY38Wgs4aMb,
 ]
-[2m2026-12-09T13:50:24.213041Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized oracle [3moracle[0m[2m=[0m2JZGGwC89rW8DB9SghWHAR679X7MA9jyV7A72tjeskXb
-[2m2026-12-09T13:50:30.841902Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m created markets with txns: [
-    2qE8NJWnbL6xkbxk5k15UwmHPcMmDxtEKn9tiCdtPHyhPpeLmTRfkTZZLtcA76tot24c9RfQ4F8B7eZx3RbskaFa,
-    2aygwZ8JFAKkkJhbwSLeturtcR1f57Ah3GuEjvqg54wwxGqRfMLSu3Me7oYhJPVFi8yuzaLzd11B7LcDQnqW6c8g,
-    3dvSvnQiNjwoBc77oXu6YGpBQio9TxwGbZG6HnxuoTq9e5BDCfUfa73hpdeN9QP8ENaFUGSqvrkqKi4WzmVc4gSt,
-    ZvDvrzHxKE4JJP6EfAfFjUaemkwAtqowvH2tgKoijywC66V7KUXCQV58oR9pn4XCpZjAyGvxRUSXqBuGNigpVzA,
-    5UArw5bQKxMq5UcPvfj4QsCGa5PwXcCkP7oCYP1nGYuN1a8veajmBqGUnmavkRaFBVeiDrR6ZiiTbksmyJQcJhE4,
-    29sbBWNZ6FpDPrYKbCZ5QLaNVv5u92UqQQt71SDwtyckVDUgBBa2q97Rcqz5PPhRRSW3SXxuebmfqSp3LbcUVvtR,
-    YjLQst49bJX6UdE1F1wZzuwdgGwJXo1XUuJ1LxR19EsVMWAzJ1qP42nTcxMAwSnSnntRiGozzEW9WBunBWxAkgm,
-    2GtumbbFvZQFB5rWaANKUhAzYxkkifGHQpoNaHEF546w4aFKQqjpNsqaocdmvqkdTDPY4EqrFaVKpeDQwuv57gKg,
-    4bPGQHcFSrVcp4MmLkRgt1Q8Ct5t76T4Y4txeGKDdtVhAU8NyAXSXJ1KVHrooTV8uDLTwz4HGL4CRcLaGqetPLvT,
-    5XcB7utMY37MBV2SDrBpkTpuvj9g9iYnF6qash5CdCynAvx23mfbnYgu5mgR1eL1Deg842mRUHmSUFaobSh5EREo,
-    JHXLYoHrYsQndXST4AuTBFHuA7PHEMJ6m82qnPxBFSdU7Cf4cRvcuRB3ACZYdP8hbGU19rH4qc7nqANEqTzCmpf,
-    2KKCJE26PdarogXp9BHfPvv6CiEjCKB1giQZmN3LbdY1dgpuuHHD1k9nKyRtuzgKLxoJfap9zqAUWecUAppgCgWw,
-    22QgHZF61vRDpMx2KoLe4jcEf6sH1wUprzhN5Fxp8dfzCjcrt7b9f4Dy9HdWYE5xCoSJF1FVpQKBRjmDkWSJe9pE,
+[2m2026-12-09T16:16:42.217415Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized oracle [3moracle[0m[2m=[0mF3gu6Z16LfoArAke8Ba4bEmFG7s8MixcHirBR4hrih8E
+[2m2026-12-09T16:16:48.321540Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m created markets with txns: [
+    2LeZCLffz95XfEPKKx3f654n2XKqC4XvmQh3779PJuQANjtNZ3HqWHLV7sEpFVF2Vy3bJ5CA4bEhUr2KV3k8E5jS,
+    5sE5YZJCcU1GoeRPie2hHefaFxeBKGpYhUH6t39P2skfCkStU2qPZJyd4x1Ge3HmrNc9tW7FvHzuYZDu2MKX8og9,
+    2aQHoF3iDdzvwpuVc92jrjhhQVPd4cH8A3JFpx3rDB83V2YT5nxpJJg374ZgjJPZUwRT7uGE4HXfssvaLneDCzxz,
+    2TDX89LVDBbtorhiUCvnZfejZ3d9tf4xtG9VmoC4Y3qoUx1zLL588y9npXbsD7agLb7h9LP8VC3yc8Ti3dKymY1H,
+    492E7G8R44HXqdVZDSUdEUCbDzJABACNGEfWpXrxZJcDKpkRVxdVBNdjw5Z6DpR4Qoc6YDBfVFWeqpGzWR11hthJ,
+    5LikgD5ZmMsZ3BN2KxUYhFztjQNd6HaCegCnD6fXgYdUWZEwYiJpLQUuMjPiUK4YnRLRxdN1HXi2enkr5eJYYJ11,
+    2buTwVHGVZkcZxBKwDutXwLaZ4ELFDhu1BF3HM4vZFwyCZHDCZmpXXmUopSbkMuSNK9opnbpafs9GMZSfonWwhxS,
+    5sWpEi3BUZKMcLze5WwoDmX6ezKPd9L5YzCiZFDCBNZH4M3dp2DbojDDkhndWX2kvujLAZ6PKQ1MtGTPjGq7FWCm,
+    FAYm9XiPb7PayZNUH7wnEvXPWG941isaQP37cV2v1SjwSNSgiJfHnsWoQpUh8LnhAVqRdV1JiyYjLTwzajVqvwJ,
+    jufvGTLeHcMnU2PZQp7d8de4pabXqAFie1wj9NKrPbL9yESDnrrF6ZMzXzBhD7UcUFnzC6uK1wA2nnFeA2XjZyB,
+    3FrJZiFcg7yidBy8nSV9ikkF92ZERkcQiDkqwiG6u9xankFDgymoKbJtRuYH2CQ15EstqPnQLUZmqiLhYmyzGY6d,
+    5q93TBg1FU8GHBxjnJsvRfLpErwoUVf8HR1JwVooXLTDLDayd39mjpyHG1jjtrH3wmimFVNg6hoSDpDixwZT9QXV,
 ]
-[2m2026-12-09T13:50:31.349208Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized a new GLV token [3msignature[0m[2m=[0m28q8QB9Ww3jkqXJYrzLR4NmsA4pcmr3gHseF5C6Wggh9uFc8DnC5XAL95Xi3iAso9Kh14a71rsQ6Giwp2RaUsYzi [3mglv_token[0m[2m=[0m7r3XADNMW12k8QiLPaFjW1giYMJNZzUjmDA5HiK7hAPu
-[2m2026-12-09T13:50:31.853864Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m GLV deposit enabled, signatures: [
-    2SLvm5eRfrskuX5aztigVM616k9sgBPgbQCJXwYM62kW8Mh8S9AzwqfWgTa3nXF8V4NJx369pJC4rUh6nnRgjDMN,
+[2m2026-12-09T16:16:48.826432Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized a new GLV token [3msignature[0m[2m=[0m3W8awFZUHkFcW6Mz7LHmyadceH7jeESSR5EwBESPajyUR5e1WurppDixkYb51s1Gy8ith8FMjxWRuJukkxUnRJcA [3mglv_token[0m[2m=[0m7r3XADNMW12k8QiLPaFjW1giYMJNZzUjmDA5HiK7hAPu
+[2m2026-12-09T16:16:49.332660Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m GLV deposit enabled, signatures: [
+    dcTA6gPMYcXw6b3yEkpabQiLt1YaxKqnsAaH9YHB1TLX4YYPcVftep49jwf2ipLAXLT73bweku3FceFDbu3zQSX,
 ] [3mglv_token[0m[2m=[0m7r3XADNMW12k8QiLPaFjW1giYMJNZzUjmDA5HiK7hAPu
-[2m2026-12-09T13:50:32.359842Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m common ALT extended [3mlen[0m[2m=[0m22 [3msignatures[0m[2m=[0m[2idPSg94VcSKNEPDAzz9MknHCQSXLbCfuZVd3Z2pMttRFDFmyC72J91jLHUZv4kPztJeGwLAWnEe3drn667TcE3p]
-[2m2026-12-09T13:50:33.371508Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m market ALT extended [3mlen[0m[2m=[0m39 [3msignatures[0m[2m=[0m[2BExnqydgQPtohDRG1ZSaaYLahCtxGwSbFAikfW8UDoPSHiyXCYeVdd7fcD9zdv1aTb23c473PesWNHjWVsSEmip, iU2PcaBDkooU53viZADQ723ro96BdgntuRfX4Wvb89hmVwtHx19zYQoG3VfZ2tr23ik1bhK7tCBDRH8qkCQga6T]
-[2m2026-12-09T13:50:33.879094Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized GT with txns: [
-    w7W7BCAPUtGwzx4AB7Sa7J7M8hyCDTzN7tBxUz3US73fcDdVoXpbkQTKYM62UTRPH2zKc77FM7ZXUmqrmJDHYUh,
+[2m2026-12-09T16:16:49.838294Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m common ALT extended [3mlen[0m[2m=[0m22 [3msignatures[0m[2m=[0m[5YPW27FxK2Qt7qWRP1JhQMsid4eSVdjiR6RqAwQc77owoFTy9bqETwSUVUN3vewnS22LBpo6dbXuoVJvP8NKFJLY]
+[2m2026-12-09T16:16:50.848818Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m market ALT extended [3mlen[0m[2m=[0m36 [3msignatures[0m[2m=[0m[33H7muSmx6mkLa8cX6jU7UcqmjxzgAe9JLt7mrJkkqT4HajZyZ17qucLUNyBJNiY54yui97abb5sEsJxKqXfBieo, 2RyeRHKGThN45tvg38Th8w1aBX9UkPQ2ypyceGXo6zdWnko3TLiZBGcP4KCsdjcpLN9a8RUhf6jbYaNZTp87Pgf1]
+[2m2026-12-09T16:16:51.354949Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized GT with txns: [
+    44xDVFexCJdYXjjCoyWPzjbeBdJqzQvtK7CBkKkTTeF1Yi3nj68rCsBDXrj1tWauBCfDUSWm58c8R7iBckRgWz4e,
 ]
-[2m2026-12-09T13:50:35.416674Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized liquidity provider program [3msignature[0m[2m=[0m2UU7V7GV68eRZdnYKWQ4oAQTL7ftfUBTonifDbyCrAU4BRQMjihCDVNvRX5YinE68PBp5515Bwovaqs2uCGEPph4
-[2m2026-12-09T13:50:35.923323Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m granted GT_CONTROLLER role to liquidity provider GlobalState [3msignature[0m[2m=[0m1EKwBB8aRsfNFKJQa5srd31GTHog7syaFNDsHErC1ok7yA4QSRvRZPgAsPCpqRBQWBZcf1auEy1KrbMK7EXvp8A
-[2m2026-12-09T13:50:36.429829Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized liquidity provider oracle with GlobalState authority [3msignature[0m[2m=[0msMi8s7EhzxXwncM3gGvvTKWbiRXG4AyTD5XWmesn92DEiKnSJagcCXb63n6BHBn9AhtcecPG8p7kntCvRd4iUjg [3moracle[0m[2m=[0m68SsjcSaNXM4QogQgXeSUpQi9XhQn6ev6CVhBChpto6T [3mauthority[0m[2m=[0m4pnQypnN7pBvwiCZ7Ve4Yr2UD9x9TnsQYxnPuJ9FMWcG
-[2m2026-12-09T13:50:36.430196Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fETH", "fETH", "USDH"]: controller=5Qw9Rob4SmvCSSgpa3gRYFsTT1N8rfYKWyv4JjtTDfiz, token=6XWWzo1BkNkb2VjZxk9H7qLpNYDH55YWERYK4zJ5t1E6
-[2m2026-12-09T13:50:36.430306Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "fBTC", "fBTC"]: controller=3nzPwrwMvPRA32E14AVMKx4NJP6megJY5wBeo5gwU2qy, token=3YNfYzu2CDsYPjqupbbFNQPNYHyu4krgGKE9i4S3G8Z6
-[2m2026-12-09T13:50:36.430361Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fBTC", "fBTC", "USDG"]: controller=8UvvGwxgPxuUpzsbmY3P4pWEo3csdMGM5M7KCmGBxueC, token=EmgETJjAQNdrBZbCynEoqYtUu9ZnWKP86rj7Wh6C9s2d
-[2m2026-12-09T13:50:36.430473Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "WSOL", "USDG"]: controller=5Qx67HBeTL4gBxpKFyzbHYEuqmzq1SqKEPZag11wdnw4, token=CCp1xdWXCUFacvegVv7TdgsQ6Qwqpa68bkiBg1C8ca5S
-[2m2026-12-09T13:50:36.430526Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fBTC", "USDG", "fBTC"]: controller=AjwSgqRirm4wxVjLH3xsrJHsrMZiNHzr5ygJ52eNkuZQ, token=2FRdQuG9xq1ZfNJsLSmW6w8P2CnwS3WAW43EWqU3zLpg
-[2m2026-12-09T13:50:36.430576Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fBTC", "USDG", "WSOL"]: controller=DpxKhHRrrjLbNYg1dL3Z71NNNMm2C4QaGWapBkGN8Li3, token=DGfzFN3uwZ3gE1BC6Q8zV61fZWHBb9gq3kmEhuTYuka6
-[2m2026-12-09T13:50:36.430630Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "WSOL", "WSOL"]: controller=Avc85XraM1dLcN4wNzx5nPvLDYz9SNmDaQbSRfiLJwnK, token=4seuiutrZe9ivc4x4FSiLsSSNcErhybKTaqhb9mvA4fq
-[2m2026-12-09T13:50:36.430680Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fBTC", "WSOL", "USDG"]: controller=Fv95PYzZ15opnW5HCAqh9QNx5aVgHtYWdcz319JzCcsn, token=AjNyTqHYj4zHUvAEi7dBz83K8xM6hfQVAVi4YTnYMKGa
-[2m2026-12-09T13:50:36.430775Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "fBTC", "USDG"]: controller=4ocY3LxqHDLLXeVo4gUtdoHQYt9B62c9nKnDvzAyrmGy, token=8j5npqehdqTgZbsEdXNKevpE6fPT67dCYavXbHJGegGj
-[2m2026-12-09T13:50:36.430826Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "USDG", "fBTC"]: controller=6RcXNYsKTXNa9JrXaWaNa3ZmzDmzSSD7YvQb5eoKEPAm, token=CQ1cG7BpvgzN1Vzijh1oFbDiH3mdtNQoHQCBFA71jvWq
-[2m2026-12-09T13:50:36.430895Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["qBTC", "qBTC", "USDG"]: controller=7kbQox8U2AU5nBUEXmuWuNcjoybw769msqne3AJEHkgt, token=G8bCMM2nB4B2nQTJPHjAUjhEwFQ3J6rMBusRKDDzEQHc
-[2m2026-12-09T13:50:36.430946Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fETH", "USDH", "USDH"]: controller=4MymvXhqxRAhnuu9HRbVaw7mM9kZHG27xg96L4nBT2x2, token=8qkP5YTvKS6fzbq1bCzSkLw4ZN7cUmDxV8spEcBAmQhj
-[2m2026-12-09T13:50:36.431033Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["qBTC", "qBTC", "qBTC"]: controller=4DkyFPpn77TvfD77J2DLqi6FqUPkcPXuVb5Jk4qtwHNy, token=ELv6KXuz9PTF2EQgPtoT2X1hgoefxrUn8VgipwPvFzRh
-[2m2026-12-09T13:50:36.431106Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GLV: controller=HhLNW8Cj4L7Ud48LKndez4pKFDeU7NDo9RUvP2PQDXx2, token=7r3XADNMW12k8QiLPaFjW1giYMJNZzUjmDA5HiK7hAPu
-[2m2026-12-09T13:50:37.444901Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Created LP token controllers with signatures: [
-    3XMBKHmJwnEBXhNVDypaSwNXz79EFuzqQVGTS5o7Ns1uD1PHW5yaJ73BjKk1hkhVVyY3eecCL9DYkuGszsXXPAy6,
-    2p9EJ5Qnokax6P8ETwDxqx3V5R5NbyNpUuVj9tfjKBNydrpBNADJovmRTGUcYp7DA1m3GMZmTdctEHzzmnAkM3h2,
+[2m2026-12-09T16:16:52.886762Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized liquidity provider program [3msignature[0m[2m=[0m4gNtJFCNpU5bRNH2E4wGHcTQCAyQYSPSaBV2LispKLjwjCbybAA4Nye2rUKF61oWBeg435nicCgMiNaMGFLqu6QQ
+[2m2026-12-09T16:16:53.392644Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m granted GT_CONTROLLER role to liquidity provider GlobalState [3msignature[0m[2m=[0m4Syvwon8L9wQztJXy5y8sVbVGDjsdZW8QpVaQTJeGh1uPW3yPDvDPMUkVpvzqAaHd1B9bdbSmQXhM6pfBttmLMgF
+[2m2026-12-09T16:16:53.899801Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized liquidity provider oracle with GlobalState authority [3msignature[0m[2m=[0m29umerYJAsHp3wL61k4jX7tAWvfzhFgW6iBdTrWtoa7VbUHMRxbnrrBkJkUeHQhZ8WFvHzKNAj1CqsA3mSWPTWhQ [3moracle[0m[2m=[0m2wtNFU8orP49UmT7pGtXwzKpYYAT4TQcdvfCPMqr5She [3mauthority[0m[2m=[0m4pnQypnN7pBvwiCZ7Ve4Yr2UD9x9TnsQYxnPuJ9FMWcG
+[2m2026-12-09T16:16:53.900115Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "WSOL", "WSOL"]: controller=Avc85XraM1dLcN4wNzx5nPvLDYz9SNmDaQbSRfiLJwnK, token=4seuiutrZe9ivc4x4FSiLsSSNcErhybKTaqhb9mvA4fq
+[2m2026-12-09T16:16:53.900184Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "fBTC", "fBTC"]: controller=FjDWA5sPvfjqRXo98MSnfDHHn43qjvzG12MyXe4qreJ8, token=9MfcVxheGWYerfkpck9AQ8vYCMAtdhyRxHa8mVMvpBhu
+[2m2026-12-09T16:16:53.900238Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fBTC", "USDG", "fBTC"]: controller=6UBej6d4GPUMJohYRg7uqah1pYhMEVW3MusprsPJvRan, token=6exiNgndLj1Zwbs4As95vZ1X4MJe4yZ4CL4JvnvdFEXF
+[2m2026-12-09T16:16:53.900325Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["qBTC", "qBTC", "USDG"]: controller=GGwejfXrjxTteCKpcn96Lqe2q19qXRLXKxWjtJV3P7ZE, token=5GDS3Sfpkuyfi564dDUv5G1YxNia1b1SyoBnubaGdnDB
+[2m2026-12-09T16:16:53.900379Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["qBTC", "qBTC", "qBTC"]: controller=8zARvRQPyivw6QqKhp35EYWBd9fbFrpstaMosi2fptns, token=FBRDHoj3yXgKAEnfYDzNBiRPWe1n23P6UmEDSJvCeMMN
+[2m2026-12-09T16:16:53.900429Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fBTC", "WSOL", "USDG"]: controller=HmW3Va8FW791aWGy7uu2KvyAfUqbstpvdfRKpzh9yQq2, token=Eqmj2Ao6YKQsL77CexsqgCpZEBUob3AyFPkn6sBnHgcY
+[2m2026-12-09T16:16:53.900480Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fBTC", "fBTC", "USDG"]: controller=DZX3vGdSgZui8R8p3eoPM6uE91Ap2RD9vupD6PU52dzE, token=DmbHnS7xq3QbzL4yT5MV9VCmoftSFsXYXgwfwcmTbX4r
+[2m2026-12-09T16:16:53.900530Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "USDG", "fBTC"]: controller=3nRcqUAnHhXyikzLmzuBrLe7xC3UADAuMcb2v7dT5vBp, token=4TSuX4KUTDVV43V6d97BS3qHygpFML9VF81YtemaLuoQ
+[2m2026-12-09T16:16:53.900580Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fETH", "fETH", "USDH"]: controller=erZRCEdHtVp2Wuxr9SYsoAbFvH6KnP2Sf6LJoyiMP1U, token=FAD9bxZHS2JgcP95rb7ZUbPmNg6jW2Zco8p6jhjYsgHH
+[2m2026-12-09T16:16:53.900669Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["fBTC", "USDG", "WSOL"]: controller=29xJXT5nnVUcS5qag1PA3TAc754L9fKKSHGbJkWUyXrD, token=7Nx2HAtwGdKdEMAsqr7bxYuwU7ymRFPzyF2KCRktdYex
+[2m2026-12-09T16:16:53.900739Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "fBTC", "USDG"]: controller=7he45YgYdi7UCDUqMrTEny6piBJBroKkPAWN1wUDdv6f, token=w9BxEDE2msqAbMJvd6ZMVo8hVWRajYSScZUQ7TkEZZc
+[2m2026-12-09T16:16:53.900792Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GM market ["SOL", "WSOL", "USDG"]: controller=9tZocftwjr8jhuZvJCFjPQDc6nrLSp5GLjWjfkdrmf6z, token=8f4fmNuaF92nbzijtvzSZJhjEHWA3vnYCirvF9qsHUjs
+[2m2026-12-09T16:16:53.900864Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Creating LP token controller for GLV: controller=HhLNW8Cj4L7Ud48LKndez4pKFDeU7NDo9RUvP2PQDXx2, token=7r3XADNMW12k8QiLPaFjW1giYMJNZzUjmDA5HiK7hAPu
+[2m2026-12-09T16:16:54.913384Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m Created LP token controllers with signatures: [
+    2vaHdwvmZjS9BphG1d6FRdchr58Wa13n1NJPfAysPWynov21jEHZgLWUS3ywFLRephmdpHrSQBFjSFdjakrzQUdH,
+    3PvniUCzpkjgt6SjSYWphM5JRompJWSNaEFtXYRS4jKW4ccGGzomsPpRV5rJtnZqSLVcMqXkz934gWbTtTPDFT45,
 ]
-[2m2026-12-09T13:50:37.952149Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized gt-incentive program [3msignature[0m[2m=[0m62AFpQHyFycBvuPG6ysaexpR6V8qrfLui7DSeB92PL4JMuYzpUduvc91groBUWg4YJ5YEh52ray3P33SrDkiuwwY
-[2m2026-12-09T13:50:38.476060Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized evm-proxy Config [3msignature[0m[2m=[0m3BCfEoyQHrHTNES1pREGyw8CJfExF69RCeZmsroVHiaocNEgqzYMYzRTugmeMubdSRa9QF7d7s9SBkwsdjhrFGEt
-[2m2026-12-09T13:50:38.984204Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized callback with txns: [
-    3Q5Lz5WXGJRKCJJ7HvxcJqshe8RZN8tKkj7bTjL7ZxfCkrFgb9Fu8kSdqWngNohC1MvrkWVrnLDJHdgi4DtxNMhJ,
+[2m2026-12-09T16:16:55.421225Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized gt-incentive program [3msignature[0m[2m=[0m5tezPG46oqGd4Q8BdKSht42QNWs6YH2ciae5AKkNX9Rh1HjKmVDqWnU1yTcXDwq9973JDx9EFDXF9x1zPG9jwxGL
+[2m2026-12-09T16:16:55.941549Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized evm-proxy Config [3msignature[0m[2m=[0m46pojTEGTJoW7XWRq335qgUcqfgd6ufuWznoEJ1tWCbLa19H51okffGoj6gvaSpcbGNFbQruHDEEerVcj9QtLsVW
+[2m2026-12-09T16:16:56.450356Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized callback with txns: [
+    2weUe6ymPMuV3hk1nBY7aXFhMJs5wTLcgEx3LXXurH2kKgd5k7vrMwPukCxabtLWyRawVZ4AiVacXARmecyAhrPT,
 ]
-[2m2026-12-09T13:50:39.496867Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized virtual inventories with txns: [
-    szYAjBTv32CeeUfeuUhCXpjEXfMvMEbewU5gNzoWDEaA5wyXmQvYfmP4qozDNttPDGnkePRe4dCSnVdTWVBPcKx,
+[2m2026-12-09T16:16:56.964241Z[0m [32m INFO[0m [2manchor::anchor_test::setup[0m[2m:[0m initialized virtual inventories with txns: [
+    3fFUxudDHhHkH9mTfqBkwTxfFXR3omhmi4nyrLwQuNk72hXWg2VBrvv4WEKbgbw82cdi7o3UEPbKoYc1HSTKBCUr,
 ]
-[2m2026-12-09T13:50:40.003546Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 2000000 to CkGzFnGkuYAmdueuW6pFkFYqyvMnarPaitUWU4GScoaU [3msignature[0m[2m=[0m27gHeH8ErmycCjKKemD6y759fEfALXUKqPmJkhwVty81otPeyKmgJdhAQRt1tJqdyV6WJgMimyDWkKiDSn1Pu5Kh [3mtoken[0m[2m=[0mfETH
-[2m2026-12-09T13:50:40.006224Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STATE [3mlabel[0m[2m=[0m"before donation" [3minternal_counter[0m[2m=[0m0 [3mvault_balance[0m[2m=[0m0
-[2m2026-12-09T13:50:40.510308Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m donated tokens directly into the market vault [3msig[0m[2m=[0myLLGxSEba2cDHvgWmB7auWuxMeXLMW2neYMuE3GxXqrK6quprQToS3PWNZmBohMyQWiTnudR9byVqmuNbY19bWF [3mamount[0m[2m=[0m1000000
-[2m2026-12-09T13:50:40.512949Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STATE [3mlabel[0m[2m=[0m"after SPL donation" [3minternal_counter[0m[2m=[0m0 [3mvault_balance[0m[2m=[0m1000000
-[2m2026-12-09T13:50:41.018558Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m keeper executed market_transfer_in [3msig[0m[2m=[0m3BvVb9T2nkxArgBprdy9EoSAaW9RKgeDeV3GMj2g1FXMniFEVpZimUFUqJfh3JD5b7zgVbYgKzn5Yj7Rs4SyQcjb [3mamount[0m[2m=[0m1000000
-[2m2026-12-09T13:50:41.020883Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STATE [3mlabel[0m[2m=[0m"after keeper market_transfer_in" [3minternal_counter[0m[2m=[0m1000000 [3mvault_balance[0m[2m=[0m2000000
-[2m2026-12-09T13:50:41.020944Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m c06da2 confirmed: a 1000000 SPL donation left the internal counter at 0 (vault rose to 1000000); only the keeper-only market_transfer_in moved the counter to 1000000. An ordinary user cannot clear an InvalidTokenBalance shortfall by donating -- the market is frozen until keeper intervention.
-test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter ... ok
-[2m2026-12-09T13:50:44.552510Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m zeroed order/borrowing/funding/impact; liquidation fee factor = 50%
-[2m2026-12-09T13:50:45.060403Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 60000000 to HDsNx1K1C2TXHDugP1UgEzi2J5jxPeQwsq778VrqrqHb [3msignature[0m[2m=[0m4p8bJF8ghTAyRaZgS6Jb6gvqpFBsQoRFD82cojkcsbHRagwcjuft2CAEyq61aDponEJg9h48GXnvJ6sVFEAtY5aN [3mtoken[0m[2m=[0mfETH
-[2m2026-12-09T13:50:45.565995Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 300000000000 to HDsNx1K1C2TXHDugP1UgEzi2J5jxPeQwsq778VrqrqHb [3msignature[0m[2m=[0m3qTqrXeMzU2mDjjLtjW5fZdh2wMRNy2VSsq9FHPFb4exkuxaKYXy16Gtve2SK39bJfW7HewrbNdpsN9RygvoPmxu [3mtoken[0m[2m=[0mUSDH
-[2m2026-12-09T13:50:48.610128Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m seeded the fETH/USDH market with liquidity
-[2m2026-12-09T13:50:54.835433Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m CALIBRATION: measured on-chain liquidation fee (USDH base units) [3mliq_fee[0m[2m=[0m5000010042
-[2m2026-12-09T13:50:54.835516Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m opening the trigger position; its liquidation fee residual should floor to zero [3mc_trig[0m[2m=[0m5000002542 [3mliq_fee[0m[2m=[0m5000010042 [3mwindow_residual[0m[2m=[0m7500
-[2m2026-12-09T13:50:57.889404Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STATE before the trigger liquidation [3mprimary_short[0m[2m=[0m95000010042 [3mcounter_short[0m[2m=[0m100000012682 [3mvault[0m[2m=[0m100000012682
-[2m2026-12-09T13:50:59.927036Z[0m [31mERROR[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2mgmsol_solana_utils::bundle_builder[0m[2m:[0m [batch 0] transaction 0 failed: https://explorer.solana.com/tx/inspector?message=gAEABhOuhpuS8Sx1%2BTnGqd6WG7gxJDaxatNofxuIkIK4t0rPtS%2BXWLU1fOLoyCqvAGuOHyzQDsTKr99ssT9o1TSJl5rMXiy8PhhZQULLFdILDp%2BwqxNivL7%2FT465t0jp0WrIL0pkvV4nXqeAir1ZpoCNgZHDM%2FenXero4f48DKM%2FN%2Bbf52Ue%2FB%2FuSJw3fQxmp4q180ZuE3XcKZmGF%2BJyVu28WH7kaGsXjRBMk2fo7SEQXoaOAHhLbcAsUK6QCPy%2BcytOZdduXK7bsIQEGANaJEgr6ccFb5WmJ8YzIEigyNTUYzdD1YuDu6asWG9LSjdBm3EepTtqMcjMfNSyYPYPROKLSPjLjWf0LWv0vvb76B83Odvqf%2BhodFzg0CB5cK077zkJhEKX0RA5pPFFwQG%2FCoDe8ym99hK4cbb%2BFqeMVnFzT5DGwsy1vW2ciCfU5%2BOzzNZjPkku%2FMi6XPdM4IW97oI%2B7Fic5VdQFTMltlgOJb0RWxemIaoBZwuaLzIVrekDCa7wObrxBuxwgv6yyeUkN3yFyXPQqfWtbC3BoYQQEmo6Et4dSgMGRm%2FlIRcy%2F%2BytunLDm%2Be8jOW7xfcSayxDmzpAAAAAHGaMx7gQSHVFS84HB3YPFAWw4kuQXlhI%2Br1LB6fnYCcz%2FhlxxU6RtV3%2BEAdeYP3Fbg%2B4aWF1TDRAORDcXlViX0cA2%2BvoX5RDkhCzBJwwFn629nKs0a55rH1DjFL855aQjJclj04kifG7PRApFI4NgwtaE5na%2FxCEBI572Nvp%2BFnqXkqv5NCnclUYEpV420yCDDb8UJOqahITwIJ9btVECLesyV1PeJnpt6%2FGwlvgmHP8EUhBx4ZG%2FGoqQ5%2Fjpkb3Dg0ABQLAXBUADQAJA1DDAAAAAAAAEgcAFR0MCBkaGIet2djBJXOfw1wZawAAAAAAAAAAAAAAABIHABUeDAoZGhiHrdnYwSVzn8NcGWsAAAAAAAAAAAAAAAASBwAVHQ8BGRoYh63Z2MElc5%2FDXBlrAAAAAAAAAAAAAAAAEgQAFQMZCo4Ky0NqpjKHAAARBgAGBx4ZGgEBEQYACwcdGRoBAREGAAYHHhkaAQESGwAMBRUbExgHCQMdHgsGFhQICgEZGhESHBIOEDjfs%2BJ9MC4nSnZudYsmjNUU54nDQFWE5kMxNvSReoOSlFOvJrjC1Y6qw1wZawAAAAAAAAAAAAAAABIeABUXDAwMBRIHEh4dHhIGCwYSAgQCGRoREhISEhwSGNXZYmThzUy4DAAAAHBvc2l0aW9uIGN1dBIHABUdDAgZGhCgcpDYhe3%2FnsNcGWsAAAAAEgcAFR4MChkaEKBykNiF7f%2Bew1wZawAAAAASBwAVHQ8BGRoQoHKQ2IXt%2F57DXBlrAAAAAAJGMiV5kZPa85SsnXs0glxOrR9dJ8mkG40eiOp1R%2BjnYgUDEQATAQYIBQIEEhD89L4T7tpQ343Ugu5hrI1pZN3wD01SLdthd7E1rnbRwgEAAA%3D%3D&cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899 [3merr[0m[2m=[0mclient: RPC response error -32002: Transaction simulation failed: Error processing Instruction 9: custom program error: 0x1776; 115 log messages:
+[2m2026-12-09T16:16:58.987435Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 100000000 to AYj2y4VNe6quyQzcjxxmJuzaE25WhqjF61WP3wRFP441 [3msignature[0m[2m=[0m2tV88WUcq9ankho2ETWHiBGWGRSt3PDgAZQT7PrWViZwAeAcA967xstifiNMJ9bBiK26BujZYcBeL26paSkpJAVr [3mtoken[0m[2m=[0mfETH
+[2m2026-12-09T16:16:59.494279Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 150000000000 to AYj2y4VNe6quyQzcjxxmJuzaE25WhqjF61WP3wRFP441 [3msignature[0m[2m=[0m5HbE2imDwYKpEsLunQGdhDWtMC6FU9PTsHnjacqobymh72H8MinxjYTj3vSBxgGWYue2jiZLywfomZiAUXrZXr4i [3mtoken[0m[2m=[0mUSDH
+[2m2026-12-09T16:17:02.533664Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 0: initial zero-slack short-side state [3mprimary_short[0m[2m=[0m150000000000 [3mswap_impact_short[0m[2m=[0m0 [3mclaimable_fee_short[0m[2m=[0m0 [3mexpected_min_short[0m[2m=[0m150000000000 [3mcollateral_sum_short[0m[2m=[0m0 [3mcounter_short[0m[2m=[0m150000000000 [3mvault_balance[0m[2m=[0m150000000000
+[2m2026-12-09T16:17:03.038978Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 100000000 to E1qJH8i3YNEtVtwZby9E8Um2E12UaQDHnBAWg8kX4Vya [3msignature[0m[2m=[0m3xobgco5N5XHJ5xmPVGmsYDwpg8oDXMPkojXgrkZpLgQcF3AiMUtnsdf8qAYVjkvwt4bpHG8UfWx2HJhYpxpBge8 [3mtoken[0m[2m=[0mUSDH
+[2m2026-12-09T16:17:06.086515Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 1: USER_1 opened solvent Position B ($100 col, $10 size) [3mpos_b[0m[2m=[0m46pW7zCLYrGTSHm9wzZudSXoo5CWu4esREbAjY3DFFvt [3mcollateral[0m[2m=[0m99995000 [3msize_in_usd[0m[2m=[0m1000000000000000000000 [3msize_in_tokens[0m[2m=[0m6665
+[2m2026-12-09T16:17:06.591294Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 1050000 to AYj2y4VNe6quyQzcjxxmJuzaE25WhqjF61WP3wRFP441 [3msignature[0m[2m=[0m5wKU9gzK3YZE3LHwSiGUXXV92RpynNDGR9129HqmwGVkTAKbxXmxZsVzqP2S6aG5CeyUpnYzhXPhyuY9EZmrigh7 [3mtoken[0m[2m=[0mUSDH
+[2m2026-12-09T16:17:09.640101Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 2: DEFAULT_USER opened Position A ($1.05 col, $10 size) [3mpos_a[0m[2m=[0m7XU4FPP2gPpkLbaxFFo3S3oHt5FSDjk1Nh6v8EHjsYsz [3mcollateral[0m[2m=[0m1045000 [3msize_in_usd[0m[2m=[0m1000000000000000000000 [3msize_in_tokens[0m[2m=[0m6665
+[2m2026-12-09T16:17:09.640171Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 3: natural ~10% fETH drop calibrated for floor-to-zero window [3mfeth_entry_price_1e18[0m[2m=[0m1500000000000000000000 [3mfeth_exit_price_1e18[0m[2m=[0m1344261065266316570000 [3mtarget_loss_usdh[0m[2m=[0m1040500 [3mtarget_rem_col[0m[2m=[0m4500
+[2m2026-12-09T16:17:12.689983Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 3 COMMITTED: Position A close succeeded on-chain (masked by USER_1 collateral); strict conservation broken [3ms_after_a[0m[2m=[0mShortSideSnapshot { primary_short: 150001049951, swap_impact_short: 0, claimable_fee_short: 5550, expected_min_short: 150001055501, collateral_sum_short: 99995000, counter_short: 150101050000, vault_balance: 150101050000 } [3mtotal_liabilities[0m[2m=[0m150101050501 [3mcommitted_deficit[0m[2m=[0m501
+[2m2026-12-09T16:17:15.234462Z[0m [31mERROR[0m [1mc06da2_cascade[0m[2m:[0m [2mgmsol_solana_utils::bundle_builder[0m[2m:[0m [batch 0] transaction 0 failed: https://explorer.solana.com/tx/inspector?message=gAEABRL2ZoQDlGY6LdeCQ8pSZD%2FFA26IoTeXwsTDnV4HIO01RRWSJO1jrnTYga7ENRJh2Pecv91jLA8YqoXGmSNufj32Fu9QuA%2BJuZ%2B6duw5Y4uWckN%2FjlNPWpIvTgrKfUUyz7skVwwLvXQIke1geePEJNIA%2BP6z3rgxVodgwLsDmL5yuy4QrPO3jxbvmpQko3m0zdzwLIPVBmT2Ugeb4lU1O4YdLxJsoSw4kQ3lUzKtdGyBYbbK9%2Bs2Vqlb4ObOHmFWcylJyoCj6C%2BqEySGRqZr2EyKqTx1lEJgyqGqHfHyM0AvMmMLMwGHtUCFNyL9KrR%2FFASb%2BpVjmWptydIu7brYl5m3aAyTp36BBN%2FCfqP2PyLFIbA71EEWhCK3YqgOHSRjRmx%2F4q%2FeFDbokozGIPNmjfCaZTeoI0%2BzhbZ8c93OgSvA9Y%2BFTrWZJDG5ywNqn1Kj2ffSlFdpgRW9qSSUcAmTg6YewV6KaB%2BrLjbzQFMJGf%2F16KvlDJRiNNbKspoJr6E0cTnQ%2F8zr484%2B5hOyY0jh96t7ifjbSdXjOejDVMOsPSdyAQMGRm%2FlIRcy%2F%2BytunLDm%2Be8jOW7xfcSayxDmzpAAAAANZhq4j6gaw8HpsxDimNGBpoTp56v2j3%2BkOoaNc2Gsg5xmxuvq4ZEz3QoNQ0nh0XpsPsDwox%2Fr1mFbQbzQqYeidWg7Kh%2BNsp4ArCMcIPq6e8zJWfcBKc44ET7Zu9ySMa16l5Kr%2BTQp3JVGBKVeNtMggw2%2FFCTqmoSE8CCfW7VRAhkZNUdrZVOm7K39xBie0YypJW5416TnCMnBkVnfnrxUgsNAAUCQGAKAA0ACQNQwwAAAAAAABEHABQeCwcYGRiHrdnYwSVznwp%2FGWsAAAAAAAAAAAAAAAARBwAUGgsBGBkYh63Z2MElc58KfxlrAAAAAAAAAAAAAAAAEQcAFB4QBRgZGIet2djBJXOfCn8ZawAAAAAAAAAAAAAAABEEABQCGAqOCstDaqYyhwAAESAAFBwWEgsDBgQCGh4aCgkKFRMVBwEFGRgRERERGxEPDhkQZQ6gvgHkhQp%2FGWsAAAAAAAAAAAAAAAABER4AFBcLCwsDEQYRGh4aEQoJChEIDAgYGR0RERERGxEU1dliZOHNTLgIAAAAZXhlY3V0ZWQRBwAUHgsHGBkQoHKQ2IXt%2F54KfxlrAAAAABEHABQaCwEYGRCgcpDYhe3%2Fngp%2FGWsAAAAAEQcAFB4QBRgZEKBykNiF7f%2BeCn8ZawAAAAACLEz7%2BFPl%2FZBEUoJhuoNEWcwd9OK3l1QGuhAHiFVko%2B0BGABXUvpcoYfS5cO%2FxPSC6Y5esoJgbT8qIYqdgzO5cWBKoQUPABMDAQcIBRIEAgcO&cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899 [3merr[0m[2m=[0mclient: RPC response error -32002: Transaction simulation failed: Error processing Instruction 6: custom program error: 0x1776; 62 log messages:
   Program ComputeBudget111111111111111111111111111111 invoke [1]
   Program ComputeBudget111111111111111111111111111111 success
   Program ComputeBudget111111111111111111111111111111 invoke [1]
@@ -5402,13 +5375,13 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program 11111111111111111111111111111111 success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1379794 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 668802 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: Approve
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1370268 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 659276 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 32643 of 1399700 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23635 of 679700 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
   Program log: Instruction: UseClaimableAccount
@@ -5416,13 +5389,13 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program 11111111111111111111111111111111 success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1353151 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 642167 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: Approve
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1343625 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 632641 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26643 of 1367057 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26635 of 656065 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
   Program log: Instruction: UseClaimableAccount
@@ -5430,85 +5403,32 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program 11111111111111111111111111111111 success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1328006 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 618530 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: Approve
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1318480 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 609004 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25145 of 1340414 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 629430 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
   Program log: Instruction: PrepareTradeEventBuffer
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 1315269 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 605793 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
-  Program log: CreateIdempotent
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
-  Program log: Instruction: GetAccountDataSize
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1301373 compute units
-  Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program 11111111111111111111111111111111 invoke [2]
-  Program 11111111111111111111111111111111 success
-  Program log: Initialize the associated token account
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
-  Program log: Instruction: InitializeImmutableOwner
-  Program log: Please upgrade to SPL Token 2022 for immutable owner support
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1294760 compute units
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
-  Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1290877 compute units
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 23496 of 1309855 compute units
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
-  Program log: CreateIdempotent
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
-  Program log: Instruction: GetAccountDataSize
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1279377 compute units
-  Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program 11111111111111111111111111111111 invoke [2]
-  Program 11111111111111111111111111111111 success
-  Program log: Initialize the associated token account
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
-  Program log: Instruction: InitializeImmutableOwner
-  Program log: Please upgrade to SPL Token 2022 for immutable owner support
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1272764 compute units
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
-  Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1268881 compute units
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 21996 of 1286359 compute units
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
-  Program log: CreateIdempotent
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 7436 of 1264363 compute units
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
-  Program log: Instruction: Liquidate
-  Program 11111111111111111111111111111111 invoke [2]
-  Program 11111111111111111111111111111111 success
-  Program 11111111111111111111111111111111 invoke [2]
-  Program 11111111111111111111111111111111 success
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1158419 compute units
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program log: Instruction: ExecuteDecreaseOrderV2
   Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
   Program log: [Pre-execute] borrowing state updated
   Program log: [Pre-execute] funding state updated
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1136323 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 500481 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
-  Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=100000020280, balance=100000012682
+  Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150002101002, balance=150002100501
   Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 170100 of 1256927 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 134611 of 600379 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
- [3mhash[0m[2m=[0mDMzRUfhp98Cf5BFWY6Defaq3MAcjSzRAWLfx83hKH9An [3mconfig[0m[2m=[0mRpcSendTransactionConfig { skip_preflight: false, preflight_commitment: Some(Confirmed), encoding: None, max_retries: None, min_context_slot: None }
-[2m2026-12-09T13:50:59.927389Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m the trigger liquidation reverted [3merror[0m[2m=[0mclient: RPC response error -32002: Transaction simulation failed: Error processing Instruction 9: custom program error: 0x1776; 115 log messages:
+ [3mhash[0m[2m=[0m7ktwu9aNZBw6W98kK2yY4QARwctmEg3LmoLtAY5Q5HnH [3mconfig[0m[2m=[0mRpcSendTransactionConfig { skip_preflight: false, preflight_commitment: Some(Confirmed), encoding: None, max_retries: None, min_context_slot: None }
+[2m2026-12-09T16:17:15.234715Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 4 FROZEN: USER_1 solvent full close reverted [3merror[0m[2m=[0mclient: RPC response error -32002: Transaction simulation failed: Error processing Instruction 6: custom program error: 0x1776; 62 log messages:
   Program ComputeBudget111111111111111111111111111111 invoke [1]
   Program ComputeBudget111111111111111111111111111111 success
   Program ComputeBudget111111111111111111111111111111 invoke [1]
@@ -5519,13 +5439,13 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program 11111111111111111111111111111111 success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1379794 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 668802 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: Approve
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1370268 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 659276 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 32643 of 1399700 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23635 of 679700 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
   Program log: Instruction: UseClaimableAccount
@@ -5533,13 +5453,13 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program 11111111111111111111111111111111 success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1353151 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 642167 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: Approve
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1343625 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 632641 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26643 of 1367057 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26635 of 656065 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
   Program log: Instruction: UseClaimableAccount
@@ -5547,23 +5467,492 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program 11111111111111111111111111111111 success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1328006 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 618530 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: Approve
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1318480 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 609004 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25145 of 1340414 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 629430 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
   Program log: Instruction: PrepareTradeEventBuffer
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 1315269 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 605793 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: ExecuteDecreaseOrderV2
+  Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
+  Program log: [Pre-execute] borrowing state updated
+  Program log: [Pre-execute] funding state updated
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 500481 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150002101002, balance=150002100501
+  Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 134611 of 600379 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
+
+
+Caused by:
+   0: RPC response error -32002: Transaction simulation failed: Error processing Instruction 6: custom program error: 0x1776; 62 log messages:
+   0:   Program ComputeBudget111111111111111111111111111111 invoke [1]
+   0:   Program ComputeBudget111111111111111111111111111111 success
+   0:   Program ComputeBudget111111111111111111111111111111 invoke [1]
+   0:   Program ComputeBudget111111111111111111111111111111 success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: UseClaimableAccount
+   0:   Program 11111111111111111111111111111111 invoke [2]
+   0:   Program 11111111111111111111111111111111 success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: InitializeAccount3
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 668802 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: Approve
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 659276 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23635 of 679700 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: UseClaimableAccount
+   0:   Program 11111111111111111111111111111111 invoke [2]
+   0:   Program 11111111111111111111111111111111 success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: InitializeAccount3
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 642167 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: Approve
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 632641 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26635 of 656065 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: UseClaimableAccount
+   0:   Program 11111111111111111111111111111111 invoke [2]
+   0:   Program 11111111111111111111111111111111 success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: InitializeAccount3
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 618530 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: Approve
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 609004 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 629430 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: PrepareTradeEventBuffer
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 605793 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: ExecuteDecreaseOrderV2
+   0:   Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
+   0:   Program log: [Pre-execute] borrowing state updated
+   0:   Program log: [Pre-execute] funding state updated
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 500481 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150002101002, balance=150002100501
+   0:   Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 134611 of 600379 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
+
+   1: RPC response error -32002: Transaction simulation failed: Error processing Instruction 6: custom program error: 0x1776; 62 log messages:
+   1:   Program ComputeBudget111111111111111111111111111111 invoke [1]
+   1:   Program ComputeBudget111111111111111111111111111111 success
+   1:   Program ComputeBudget111111111111111111111111111111 invoke [1]
+   1:   Program ComputeBudget111111111111111111111111111111 success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: UseClaimableAccount
+   1:   Program 11111111111111111111111111111111 invoke [2]
+   1:   Program 11111111111111111111111111111111 success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: InitializeAccount3
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 668802 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: Approve
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 659276 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23635 of 679700 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: UseClaimableAccount
+   1:   Program 11111111111111111111111111111111 invoke [2]
+   1:   Program 11111111111111111111111111111111 success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: InitializeAccount3
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 642167 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: Approve
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 632641 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26635 of 656065 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: UseClaimableAccount
+   1:   Program 11111111111111111111111111111111 invoke [2]
+   1:   Program 11111111111111111111111111111111 success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: InitializeAccount3
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 618530 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: Approve
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 609004 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 629430 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: PrepareTradeEventBuffer
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 605793 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: ExecuteDecreaseOrderV2
+   1:   Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
+   1:   Program log: [Pre-execute] borrowing state updated
+   1:   Program log: [Pre-execute] funding state updated
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 500481 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150002101002, balance=150002100501
+   1:   Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 134611 of 600379 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
+
+
+Location:
+    tests/anchor_test/poc_c06da2.rs:174:5
+[2m2026-12-09T16:17:15.739982Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 1000000 to AYj2y4VNe6quyQzcjxxmJuzaE25WhqjF61WP3wRFP441 [3msignature[0m[2m=[0m4EsezogfhRBbJJ1Yrz6j1ttWjG42g1JE3LWecBoRPZvbq2btcJqT8Mr26aHvrXBxm4BnE4phDM2RmHps6yJdMytV [3mtoken[0m[2m=[0mUSDH
+[2m2026-12-09T16:17:16.246657Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 5: donated 1,000,000 USDH directly to market vault [3msig[0m[2m=[0m3xgdB27xwxoNZAuX8yr2DuMjEwp1GPBcJMCfxRXCYsEeASwjT8j7T29J6zC2rf9Lb5LTupzmg7iTSj88XN89skgu [3mdonation_amount[0m[2m=[0m1000000
+[2m2026-12-09T16:17:16.249016Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 5 STATE after direct SPL donation [3ms_after_donation[0m[2m=[0mShortSideSnapshot { primary_short: 150001049951, swap_impact_short: 0, claimable_fee_short: 5550, expected_min_short: 150001055501, collateral_sum_short: 99995000, counter_short: 150101050000, vault_balance: 150102050000 }
+[2m2026-12-09T16:17:18.281352Z[0m [31mERROR[0m [1mc06da2_cascade[0m[2m:[0m [2mgmsol_solana_utils::bundle_builder[0m[2m:[0m [batch 0] transaction 0 failed: https://explorer.solana.com/tx/inspector?message=gAEABRL2ZoQDlGY6LdeCQ8pSZD%2FFA26IoTeXwsTDnV4HIO01RRWSJO1jrnTYga7ENRJh2Pecv91jLA8YqoXGmSNufj32Fu9QuA%2BJuZ%2B6duw5Y4uWckN%2FjlNPWpIvTgrKfUUyz7skVwwLvXQIke1geePEJNIA%2BP6z3rgxVodgwLsDmL5yuy4QrPO3jxbvmpQko3m0zdzwLIPVBmT2Ugeb4lU1O4YdLxJsoSw4kQ3lUzKtdGyBYbbK9%2Bs2Vqlb4ObOHmFWcylJyoCj6C%2BqEySGRqZr2EyKqTx1lEJgyqGqHfHyM0AvMmMLMwGHtUCFNyL9KrR%2FFASb%2BpVjmWptydIu7brYl5m3aAyTp36BBN%2FCfqP2PyLFIbA71EEWhCK3YqgOHSRjRmx%2F4q%2FeFDbokozGIPNmjfCaZTeoI0%2BzhbZ8c93OgSvA9Y%2BFTrWZJDG5ywNqn1Kj2ffSlFdpgRW9qSSUcAmTg6YewV6KaB%2BrLjbzQFMJGf%2F16KvlDJRiNNbKspoJr6E0cTnQ%2F8zr484%2B5hOyY0jh96t7ifjbSdXjOejDVMOsPSdyAQMGRm%2FlIRcy%2F%2BytunLDm%2Be8jOW7xfcSayxDmzpAAAAAK02w7yGtx8uYEw3ZjEjb2C5XOirRTadJOUbfPO7311TVoOyofjbKeAKwjHCD6unvMyVn3ASnOOBE%2B2bvckjGtepeSq%2Fk0KdyVRgSlXjbTIIMNvxQk6pqEhPAgn1u1UQI%2F88dL6gYDOJ7NCwHn36aQG4myaiachjqC%2Bx3L64tGTiM0FxniHcDEtQIrELkhSDdOEImixG6J2DuUYu6HK2JlQsNAAUCQGAKAA0ACQNQwwAAAAAAABAHABQeCwcYGRiHrdnYwSVznw1%2FGWsAAAAAAAAAAAAAAAAQBwAUGgsBGBkYh63Z2MElc58NfxlrAAAAAAAAAAAAAAAAEAcAFB4PBRgZGIet2djBJXOfDX8ZawAAAAAAAAAAAAAAABAEABQCGAqOCstDaqYyhwAAECAAFBwWEgsDBgQCGh4aCgkKFRMVBwEFGRgQEBAQGxAOERkQZQ6gvgHkhQ1%2FGWsAAAAAAAAAAAAAAAABEB4AFBcLCwsDEAYQGh4aEAoJChAIDAgYGR0QEBAQGxAU1dliZOHNTLgIAAAAZXhlY3V0ZWQQBwAUHgsHGBkQoHKQ2IXt%2F54NfxlrAAAAABAHABQaCwEYGRCgcpDYhe3%2Fng1%2FGWsAAAAAEAcAFB4PBRgZEKBykNiF7f%2BeDX8ZawAAAAACLEz7%2BFPl%2FZBEUoJhuoNEWcwd9OK3l1QGuhAHiFVko%2B0BGABXUvpcoYfS5cO%2FxPSC6Y5esoJgbT8qIYqdgzO5cWBKoQUPABMDAQcIBRIEAgcO&cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899 [3merr[0m[2m=[0mclient: RPC response error -32002: Transaction simulation failed: Error processing Instruction 6: custom program error: 0x1776; 62 log messages:
+  Program ComputeBudget111111111111111111111111111111 invoke [1]
+  Program ComputeBudget111111111111111111111111111111 success
+  Program ComputeBudget111111111111111111111111111111 invoke [1]
+  Program ComputeBudget111111111111111111111111111111 success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 668802 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 659276 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23635 of 679700 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 642167 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 632641 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26635 of 656065 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 618530 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 609004 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 629430 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: PrepareTradeEventBuffer
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 605793 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: ExecuteDecreaseOrderV2
+  Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
+  Program log: [Pre-execute] borrowing state updated
+  Program log: [Pre-execute] funding state updated
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 500481 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150002101002, balance=150002100501
+  Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 134610 of 600379 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
+ [3mhash[0m[2m=[0mAUgMV4x3xzgftAN33NkLgeN78MqaMxsRjboaP4LppR6k [3mconfig[0m[2m=[0mRpcSendTransactionConfig { skip_preflight: false, preflight_commitment: Some(Confirmed), encoding: None, max_retries: None, min_context_slot: None }
+[2m2026-12-09T16:17:18.281614Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 5 STILL FROZEN: SPL donation did not clear InvalidTokenBalance [3merror[0m[2m=[0mclient: RPC response error -32002: Transaction simulation failed: Error processing Instruction 6: custom program error: 0x1776; 62 log messages:
+  Program ComputeBudget111111111111111111111111111111 invoke [1]
+  Program ComputeBudget111111111111111111111111111111 success
+  Program ComputeBudget111111111111111111111111111111 invoke [1]
+  Program ComputeBudget111111111111111111111111111111 success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 668802 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 659276 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23635 of 679700 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 642167 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 632641 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26635 of 656065 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 618530 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 609004 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 629430 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: PrepareTradeEventBuffer
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 605793 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: ExecuteDecreaseOrderV2
+  Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
+  Program log: [Pre-execute] borrowing state updated
+  Program log: [Pre-execute] funding state updated
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 500481 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150002101002, balance=150002100501
+  Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 134610 of 600379 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
+
+
+Caused by:
+   0: RPC response error -32002: Transaction simulation failed: Error processing Instruction 6: custom program error: 0x1776; 62 log messages:
+   0:   Program ComputeBudget111111111111111111111111111111 invoke [1]
+   0:   Program ComputeBudget111111111111111111111111111111 success
+   0:   Program ComputeBudget111111111111111111111111111111 invoke [1]
+   0:   Program ComputeBudget111111111111111111111111111111 success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: UseClaimableAccount
+   0:   Program 11111111111111111111111111111111 invoke [2]
+   0:   Program 11111111111111111111111111111111 success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: InitializeAccount3
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 668802 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: Approve
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 659276 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23635 of 679700 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: UseClaimableAccount
+   0:   Program 11111111111111111111111111111111 invoke [2]
+   0:   Program 11111111111111111111111111111111 success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: InitializeAccount3
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 642167 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: Approve
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 632641 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26635 of 656065 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: UseClaimableAccount
+   0:   Program 11111111111111111111111111111111 invoke [2]
+   0:   Program 11111111111111111111111111111111 success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: InitializeAccount3
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 618530 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   0:   Program log: Instruction: Approve
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 609004 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 629430 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: PrepareTradeEventBuffer
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 605793 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   0:   Program log: Instruction: ExecuteDecreaseOrderV2
+   0:   Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
+   0:   Program log: [Pre-execute] borrowing state updated
+   0:   Program log: [Pre-execute] funding state updated
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 500481 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   0:   Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150002101002, balance=150002100501
+   0:   Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 134610 of 600379 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
+
+   1: RPC response error -32002: Transaction simulation failed: Error processing Instruction 6: custom program error: 0x1776; 62 log messages:
+   1:   Program ComputeBudget111111111111111111111111111111 invoke [1]
+   1:   Program ComputeBudget111111111111111111111111111111 success
+   1:   Program ComputeBudget111111111111111111111111111111 invoke [1]
+   1:   Program ComputeBudget111111111111111111111111111111 success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: UseClaimableAccount
+   1:   Program 11111111111111111111111111111111 invoke [2]
+   1:   Program 11111111111111111111111111111111 success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: InitializeAccount3
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 668802 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: Approve
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 659276 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23635 of 679700 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: UseClaimableAccount
+   1:   Program 11111111111111111111111111111111 invoke [2]
+   1:   Program 11111111111111111111111111111111 success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: InitializeAccount3
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 642167 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: Approve
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 632641 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26635 of 656065 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: UseClaimableAccount
+   1:   Program 11111111111111111111111111111111 invoke [2]
+   1:   Program 11111111111111111111111111111111 success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: InitializeAccount3
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 618530 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+   1:   Program log: Instruction: Approve
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 609004 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 629430 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: PrepareTradeEventBuffer
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 605793 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+   1:   Program log: Instruction: ExecuteDecreaseOrderV2
+   1:   Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
+   1:   Program log: [Pre-execute] borrowing state updated
+   1:   Program log: [Pre-execute] funding state updated
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 500481 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+   1:   Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150002101002, balance=150002100501
+   1:   Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 134610 of 600379 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
+
+
+Location:
+    tests/anchor_test/poc_c06da2.rs:174:5
+[2m2026-12-09T16:17:18.786467Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 501 to HaqxdCSETBVLMSnNejzz5rerzQ72ZPahW1MjHkftBcPW [3msignature[0m[2m=[0m5uebd4oCBWo9N8f6FTQHnzxhS97vfkkznwgacqduh2C8ggW7UXGHsNn61zqhQpKyf5cFDxbeFwvkiMNxXrwaLcvN [3mtoken[0m[2m=[0mUSDH
+[2m2026-12-09T16:17:19.292478Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 6: MARKET_KEEPER executed market_transfer_in for exact deficit [3msig[0m[2m=[0m5UG3izXuy9EMK9vV6QeP91PmE8wd1zjboBYPG2qTPv3nyj2xuA4BhJXzpLvpLWwhAyz8A45LgzMrdUW4B13VEkXc [3mtopup_amount[0m[2m=[0m501
+[2m2026-12-09T16:17:21.828855Z[0m [32m INFO[0m [1mc06da2_cascade[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STEP 6 RECOVERED: USER_1 solvent exit succeeded ONLY after keeper market_transfer_in [3muser_b_usdh_before[0m[2m=[0m0 [3muser_b_usdh_after[0m[2m=[0m98949499 [3mreturned_to_user_b[0m[2m=[0m98949499 [3ms_final[0m[2m=[0mShortSideSnapshot { primary_short: 150002093602, swap_impact_short: 0, claimable_fee_short: 7400, expected_min_short: 150002101002, collateral_sum_short: 0, counter_short: 150002101002, vault_balance: 150003101002 }
+ok
+test anchor_test::poc_c06da2::c06da2_sole_position_liquidation_reverts_invalid_token_balance ... [2m2026-12-09T16:17:23.346425Z[0m [32m INFO[0m [1mc06da2_sole_liq[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m SOLE-LIQ STEP 0: zero-slack short-side state with col_other == 0 [3ms0[0m[2m=[0mShortSideSnapshot { primary_short: 150002093602, swap_impact_short: 0, claimable_fee_short: 7400, expected_min_short: 150002101002, collateral_sum_short: 0, counter_short: 150002101002, vault_balance: 150003101002 }
+[2m2026-12-09T16:17:23.851695Z[0m [32m INFO[0m [1mc06da2_sole_liq[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 1050000 to AYj2y4VNe6quyQzcjxxmJuzaE25WhqjF61WP3wRFP441 [3msignature[0m[2m=[0m5aoNLU4YHV6u9oGFTb8Puwzqh1xSDfvLiL5dby3B78M4fp6tn7RC1QZBhPZCnHhcjXNdKYmBMYGK2mbeBtgxb5WD [3mtoken[0m[2m=[0mUSDH
+[2m2026-12-09T16:17:26.896864Z[0m [32m INFO[0m [1mc06da2_sole_liq[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m SOLE-LIQ STEP 1: opened sole Long position ($1.05 col, $10 size) [3mpos_a[0m[2m=[0m7XU4FPP2gPpkLbaxFFo3S3oHt5FSDjk1Nh6v8EHjsYsz [3mcollateral[0m[2m=[0m1045000 [3msize_in_usd[0m[2m=[0m1000000000000000000000 [3msize_in_tokens[0m[2m=[0m6665
+[2m2026-12-09T16:17:26.896937Z[0m [32m INFO[0m [1mc06da2_sole_liq[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m SOLE-LIQ STEP 2: natural ~9.8% fETH drop calibrated for liquidation floor-to-zero [3mfeth_entry_price_1e18[0m[2m=[0m1500000000000000000000 [3mfeth_liq_price_1e18[0m[2m=[0m1347261815453863460000 [3mtarget_loss_usdh[0m[2m=[0m1020500 [3mtarget_rem_col[0m[2m=[0m24500
+[2m2026-12-09T16:17:28.928353Z[0m [31mERROR[0m [1mc06da2_sole_liq[0m[2m:[0m [2mgmsol_solana_utils::bundle_builder[0m[2m:[0m [batch 0] transaction 0 failed: https://explorer.solana.com/tx/inspector?message=gAEABhP2ZoQDlGY6LdeCQ8pSZD%2FFA26IoTeXwsTDnV4HIO01RRbvULgPibmfunbsOWOLlnJDf45TT1qSL04Kyn1FMs%2B7LxJsoSw4kQ3lUzKtdGyBYbbK9%2Bs2Vqlb4ObOHmFWcylBZSBqMi9S40a3yxbFDRFcHtdqSS2nZeFEiHloiEjqW2D0I12mJBlt730yNQSuqY2WaaccmjZ1pGiGVisAH9cZY1ysPc7ss%2Fb%2F41BNbk3OoRKDYtTyrK8Fj2MxOpZ%2BmDNluc67ALAGx6dPqd1YJqRYT5HGstdU7bqeculBARJfdmXK525R9VQWiQtPhVHEIhKWSa7W5q28VV7cyP6x%2FbCGjdm3HmcadN0tUgvMtBknm6Xg6omGetknexq8JoEFG%2BqdVHNt%2Fw3FVc0XvTv3iS879emB5nC8mBfrMLGZjM5v1aF0dyqavFC7EJmPgcXknnxY5LiNoTS1Ew85UaLUQLh4siGSaOCHzy5cJmROL6QBa9o11S62fBpeBs4KBHsDs3P7MEkzMj6ehQwR66s0nrNE7960yrYyAE674wY4B1k7mwMGRm%2FlIRcy%2F%2BytunLDm%2Be8jOW7xfcSayxDmzpAAAAAWnvCVA4uAoauoih0Z5jU91ommBJhsT4CjUoX8byHl0eMlyWPTiSJ8bs9ECkUjg2DC1oTmdr%2FEIQEjnvY2%2Bn4WdWg7Kh%2BNsp4ArCMcIPq6e8zJWfcBKc44ET7Zu9ySMa16l5Kr%2BTQp3JVGBKVeNtMggw2%2FFCTqmoSE8CCfW7VRAjuYosbQ3bSATnUpFLnuUV2IhYF5OtvYOq09h0eY9uiMfB44FHY%2BPsX9FQDrHODxKrOyn3PgcRZyNAYXqlGBR%2FADg0ABQLAXBUADQAJA1DDAAAAAAAAEQcAFR4ICxkaGIet2djBJXOfGH8ZawAAAAAAAAAAAAAAABEHABUbCAcZGhiHrdnYwSVznxh%2FGWsAAAAAAAAAAAAAAAARBwAVHhACGRoYh63Z2MElc58YfxlrAAAAAAAAAAAAAAAAEQQAFQEZCo4Ky0NqpjKHAAAPBgADBRsZGgEBDwYADAUeGRoBAQ8GAAMFGxkaAQERGwAIChUdFxMFBAEeGwwDFBYLBwIZGg8RHBEOEjjfs%2BJ9MC4nSktZ3PiOwMJIaVnthoxBKvay1mALzl7XlORgG8EpXQeCGH8ZawAAAAAAAAAAAAAAABEeABUYCAgIChEFERseGxEDDAMRBgkGGRoPERERERwRGNXZYmThzUy4DAAAAHBvc2l0aW9uIGN1dBEHABUeCAsZGhCgcpDYhe3%2Fnhh%2FGWsAAAAAEQcAFRsIBxkaEKBykNiF7f%2BeGH8ZawAAAAARBwAVHhACGRoQoHKQ2IXt%2F54YfxlrAAAAAAIsTPv4U%2BX9kERSgmG6g0RZzB304reXVAa6EAeIVWSj7QEYAFdS%2Blyhh9Llw7%2FE9ILpjl6ygmBtPyohip2DM7lxYEqhBQ8AEwMBBggFEgQCDg%3D%3D&cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899 [3merr[0m[2m=[0mclient: RPC response error -32002: Transaction simulation failed: Error processing Instruction 9: custom program error: 0x1776; 115 log messages:
+  Program ComputeBudget111111111111111111111111111111 invoke [1]
+  Program ComputeBudget111111111111111111111111111111 success
+  Program ComputeBudget111111111111111111111111111111 invoke [1]
+  Program ComputeBudget111111111111111111111111111111 success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1387302 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1377776 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25135 of 1399700 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1362167 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1352641 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25135 of 1374565 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1338530 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1329004 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 1349430 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: PrepareTradeEventBuffer
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 1325793 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
   Program log: CreateIdempotent
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: GetAccountDataSize
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1301373 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1311897 compute units
   Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program 11111111111111111111111111111111 invoke [2]
@@ -5572,19 +5961,19 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeImmutableOwner
   Program log: Please upgrade to SPL Token 2022 for immutable owner support
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1294760 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1305284 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1290877 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1301401 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 23496 of 1309855 compute units
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 23496 of 1320379 compute units
   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
   Program log: CreateIdempotent
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: GetAccountDataSize
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1279377 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1291401 compute units
   Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program 11111111111111111111111111111111 invoke [2]
@@ -5593,17 +5982,17 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeImmutableOwner
   Program log: Please upgrade to SPL Token 2022 for immutable owner support
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1272764 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1284788 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
   Program log: Instruction: InitializeAccount3
-  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1268881 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1280905 compute units
   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 21996 of 1286359 compute units
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 20496 of 1296883 compute units
   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
   Program log: CreateIdempotent
-  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 7436 of 1264363 compute units
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 7436 of 1276387 compute units
   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
   Program log: Instruction: Liquidate
@@ -5612,17 +6001,134 @@ test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter
   Program 11111111111111111111111111111111 invoke [2]
   Program 11111111111111111111111111111111 success
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1158419 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1181296 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
   Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
   Program log: [Pre-execute] borrowing state updated
   Program log: [Pre-execute] funding state updated
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1136323 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1159211 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
-  Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=100000020280, balance=100000012682
+  Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150003151503, balance=150003151002
   Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
-  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 170100 of 1256927 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 162358 of 1268951 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
+ [3mhash[0m[2m=[0mHBhkZTxsa1kbz5aoJkD3yg7UgGGkQNnHQsekjqjRfDdy [3mconfig[0m[2m=[0mRpcSendTransactionConfig { skip_preflight: false, preflight_commitment: Some(Confirmed), encoding: None, max_retries: None, min_context_slot: None }
+[2m2026-12-09T16:17:28.928649Z[0m [32m INFO[0m [1mc06da2_sole_liq[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m SOLE-LIQ CONFIRMED: PositionCut(Liquidate) reverted with InvalidTokenBalance (0x1776) [3merror[0m[2m=[0mclient: RPC response error -32002: Transaction simulation failed: Error processing Instruction 9: custom program error: 0x1776; 115 log messages:
+  Program ComputeBudget111111111111111111111111111111 invoke [1]
+  Program ComputeBudget111111111111111111111111111111 success
+  Program ComputeBudget111111111111111111111111111111 invoke [1]
+  Program ComputeBudget111111111111111111111111111111 success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1387302 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1377776 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25135 of 1399700 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1362167 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1352641 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25135 of 1374565 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: UseClaimableAccount
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1338530 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: Approve
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1329004 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 1349430 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: PrepareTradeEventBuffer
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 1325793 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
+  Program log: CreateIdempotent
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: GetAccountDataSize
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1311897 compute units
+  Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program log: Initialize the associated token account
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeImmutableOwner
+  Program log: Please upgrade to SPL Token 2022 for immutable owner support
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1305284 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1301401 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 23496 of 1320379 compute units
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
+  Program log: CreateIdempotent
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: GetAccountDataSize
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1291401 compute units
+  Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program log: Initialize the associated token account
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeImmutableOwner
+  Program log: Please upgrade to SPL Token 2022 for immutable owner support
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1284788 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
+  Program log: Instruction: InitializeAccount3
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1280905 compute units
+  Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 20496 of 1296883 compute units
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
+  Program log: CreateIdempotent
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 7436 of 1276387 compute units
+  Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
+  Program log: Instruction: Liquidate
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1181296 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
+  Program log: [Pre-execute] borrowing state updated
+  Program log: [Pre-execute] funding state updated
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1159211 compute units
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
+  Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150003151503, balance=150003151002
+  Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
+  Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 162358 of 1268951 compute units
   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
 
 
@@ -5638,13 +6144,13 @@ Caused by:
    0:   Program 11111111111111111111111111111111 success
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: InitializeAccount3
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1379794 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1387302 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: Approve
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1370268 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1377776 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 32643 of 1399700 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25135 of 1399700 compute units
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
    0:   Program log: Instruction: UseClaimableAccount
@@ -5652,13 +6158,13 @@ Caused by:
    0:   Program 11111111111111111111111111111111 success
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: InitializeAccount3
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1353151 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1362167 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: Approve
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1343625 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1352641 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26643 of 1367057 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25135 of 1374565 compute units
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
    0:   Program log: Instruction: UseClaimableAccount
@@ -5666,23 +6172,23 @@ Caused by:
    0:   Program 11111111111111111111111111111111 success
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: InitializeAccount3
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1328006 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1338530 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: Approve
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1318480 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1329004 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25145 of 1340414 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 1349430 compute units
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
    0:   Program log: Instruction: PrepareTradeEventBuffer
-   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 1315269 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 1325793 compute units
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
    0:   Program log: CreateIdempotent
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: GetAccountDataSize
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1301373 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1311897 compute units
    0:   Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    0:   Program 11111111111111111111111111111111 invoke [2]
@@ -5691,19 +6197,19 @@ Caused by:
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: InitializeImmutableOwner
    0:   Program log: Please upgrade to SPL Token 2022 for immutable owner support
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1294760 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1305284 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: InitializeAccount3
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1290877 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1301401 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 23496 of 1309855 compute units
+   0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 23496 of 1320379 compute units
    0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
    0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
    0:   Program log: CreateIdempotent
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: GetAccountDataSize
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1279377 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1291401 compute units
    0:   Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    0:   Program 11111111111111111111111111111111 invoke [2]
@@ -5712,17 +6218,17 @@ Caused by:
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: InitializeImmutableOwner
    0:   Program log: Please upgrade to SPL Token 2022 for immutable owner support
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1272764 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1284788 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    0:   Program log: Instruction: InitializeAccount3
-   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1268881 compute units
+   0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1280905 compute units
    0:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 21996 of 1286359 compute units
+   0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 20496 of 1296883 compute units
    0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
    0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
    0:   Program log: CreateIdempotent
-   0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 7436 of 1264363 compute units
+   0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 7436 of 1276387 compute units
    0:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
    0:   Program log: Instruction: Liquidate
@@ -5731,17 +6237,17 @@ Caused by:
    0:   Program 11111111111111111111111111111111 invoke [2]
    0:   Program 11111111111111111111111111111111 success
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
-   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1158419 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1181296 compute units
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    0:   Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
    0:   Program log: [Pre-execute] borrowing state updated
    0:   Program log: [Pre-execute] funding state updated
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
-   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1136323 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1159211 compute units
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
-   0:   Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=100000020280, balance=100000012682
+   0:   Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150003151503, balance=150003151002
    0:   Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
-   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 170100 of 1256927 compute units
+   0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 162358 of 1268951 compute units
    0:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
 
    1: RPC response error -32002: Transaction simulation failed: Error processing Instruction 9: custom program error: 0x1776; 115 log messages:
@@ -5755,13 +6261,13 @@ Caused by:
    1:   Program 11111111111111111111111111111111 success
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: InitializeAccount3
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1379794 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1387302 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: Approve
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1370268 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1377776 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 32643 of 1399700 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25135 of 1399700 compute units
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
    1:   Program log: Instruction: UseClaimableAccount
@@ -5769,13 +6275,13 @@ Caused by:
    1:   Program 11111111111111111111111111111111 success
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: InitializeAccount3
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1353151 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1362167 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: Approve
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1343625 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1352641 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 26643 of 1367057 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25135 of 1374565 compute units
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
    1:   Program log: Instruction: UseClaimableAccount
@@ -5783,23 +6289,23 @@ Caused by:
    1:   Program 11111111111111111111111111111111 success
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: InitializeAccount3
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1328006 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1338530 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: Approve
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1318480 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 2904 of 1329004 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 25145 of 1340414 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 23637 of 1349430 compute units
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
    1:   Program log: Instruction: PrepareTradeEventBuffer
-   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 1315269 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 5414 of 1325793 compute units
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
    1:   Program log: CreateIdempotent
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: GetAccountDataSize
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1301373 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1311897 compute units
    1:   Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    1:   Program 11111111111111111111111111111111 invoke [2]
@@ -5808,19 +6314,19 @@ Caused by:
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: InitializeImmutableOwner
    1:   Program log: Please upgrade to SPL Token 2022 for immutable owner support
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1294760 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1305284 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: InitializeAccount3
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1290877 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1301401 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 23496 of 1309855 compute units
+   1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 23496 of 1320379 compute units
    1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
    1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
    1:   Program log: CreateIdempotent
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: GetAccountDataSize
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1279377 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1595 of 1291401 compute units
    1:   Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    1:   Program 11111111111111111111111111111111 invoke [2]
@@ -5829,17 +6335,17 @@ Caused by:
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: InitializeImmutableOwner
    1:   Program log: Please upgrade to SPL Token 2022 for immutable owner support
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1272764 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 1405 of 1284788 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]
    1:   Program log: Instruction: InitializeAccount3
-   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1268881 compute units
+   1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 4214 of 1280905 compute units
    1:   Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success
-   1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 21996 of 1286359 compute units
+   1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 20496 of 1296883 compute units
    1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
    1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]
    1:   Program log: CreateIdempotent
-   1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 7436 of 1264363 compute units
+   1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 7436 of 1276387 compute units
    1:   Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [1]
    1:   Program log: Instruction: Liquidate
@@ -5848,24 +6354,31 @@ Caused by:
    1:   Program 11111111111111111111111111111111 invoke [2]
    1:   Program 11111111111111111111111111111111 success
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
-   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1158419 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1181296 compute units
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
    1:   Program log: [Order] apply a 0 order fee discount (factor) for this non-referred rank 0 user
    1:   Program log: [Pre-execute] borrowing state updated
    1:   Program log: [Pre-execute] funding state updated
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo invoke [2]
-   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1136323 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 2391 of 1159211 compute units
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo success
-   1:   Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=100000020280, balance=100000012682
+   1:   Program log: A model error occurred. Error Message: invalid token balance: Less than expected min token balance excluding collateral amount, expected=150003151503, balance=150003151002
    1:   Program log: AnchorError occurred. Error Code: Model. Error Number: 6006. Error Message: model.
-   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 170100 of 1256927 compute units
+   1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo consumed 162358 of 1268951 compute units
    1:   Program Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo failed: custom program error: 0x1776
 
 
 Location:
-    tests/anchor_test/poc_c06da2.rs:266:5
-[2m2026-12-09T13:50:59.927475Z[0m [32m INFO[0m [1mc06da2_floor_to_zero[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m c06da2 TRIGGER confirmed: the floor-to-zero phantom credit makes the liquidation fail the on-chain balance validation (InvalidTokenBalance). Per the donation test, only the keeper-only market_transfer_in repairs it.
-test anchor_test::poc_c06da2::c06da2_floor_to_zero_phantom_credit_freezes_market ... ok
+    tests/anchor_test/poc_c06da2.rs:234:5
+ok
+test anchor_test::poc_c06da2::c06da2_spl_donation_cannot_repair_internal_counter ... [2m2026-12-09T16:17:29.434140Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::setup[0m[2m:[0m minted or tranferred 2000000 to HaqxdCSETBVLMSnNejzz5rerzQ72ZPahW1MjHkftBcPW [3msignature[0m[2m=[0m3ZT9fx5uqmZa7Xq83NGW9Chkhh36nu8gkKaMVT9WMtiGa4rpY8nVmF6b3kvgSRhFDuGSGReLS7CAMSBNi5vZ6CEY [3mtoken[0m[2m=[0mfETH
+[2m2026-12-09T16:17:29.436355Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STATE [3mlabel[0m[2m=[0m"before donation" [3minternal_counter[0m[2m=[0m100000000 [3mvault_balance[0m[2m=[0m100000000
+[2m2026-12-09T16:17:29.940532Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m donated tokens directly into the market vault [3msig[0m[2m=[0myQBXuf51eUZwtLxYEYCkpqkZBNsD4cz3hsPff9uKrpQQuPbrLbxnb7Yb4PsYxzmoiC9619s52pN3zdX1Eou77uw [3mamount[0m[2m=[0m1000000
+[2m2026-12-09T16:17:29.942899Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STATE [3mlabel[0m[2m=[0m"after SPL donation" [3minternal_counter[0m[2m=[0m100000000 [3mvault_balance[0m[2m=[0m101000000
+[2m2026-12-09T16:17:30.447293Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m keeper executed market_transfer_in [3msig[0m[2m=[0maZdDsXA9rReug71LAgoe38RNorcVesXUWKmjfLtjDRPZWboovwwM9z6ojRRc4988WBmUS9Ph7ovsLeYk9px79jX [3mamount[0m[2m=[0m1000000
+[2m2026-12-09T16:17:30.449256Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m STATE [3mlabel[0m[2m=[0m"after keeper market_transfer_in" [3minternal_counter[0m[2m=[0m101000000 [3mvault_balance[0m[2m=[0m102000000
+[2m2026-12-09T16:17:30.449309Z[0m [32m INFO[0m [1mc06da2_donation[0m[2m:[0m [2manchor::anchor_test::poc_c06da2[0m[2m:[0m c06da2 donation test confirmed: 1000000 SPL donation left internal counter at 100000000 (vault=101000000); only keeper market_transfer_in moved counter to 101000000.
+ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 111 filtered out; finished in 58.47s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 64.42s
 

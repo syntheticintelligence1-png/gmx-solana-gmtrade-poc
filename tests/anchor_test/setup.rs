@@ -439,9 +439,6 @@ impl Deployment {
             // For first deposit test only
             Self::SELECT_FIRST_DEPOSIT_MARKET,
             ["fETH", "fETH", "USDH"],
-            // All-Chainlink market whose index token is NOT a collateral token,
-            // so the index can close while both collaterals stay open (poc_a65655).
-            ["fETH", "USDH", "USDH"],
             // For cross-market swap source test only
             Self::SELECT_SWAP_SOURCE_MARKET,
             // For cross-market swap destination test only

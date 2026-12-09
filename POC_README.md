@@ -1,87 +1,34 @@
-# GMTrade (gmx-solana) — Runtime PoCs for 4 bounty findings
+# GMTrade (`gmx-solana`) — `c06da2` BPF Runtime Proof of Concept
 
-These are **runnable, end-to-end runtime proofs** for four GMTrade findings, driven as
-real Solana instructions against the **real deployed `gmsol-store` program** on a local
-validator. 10 integration tests, all passing.
+Single-finding runtime PoC branch (`devin/gmtrade-poc-runtime`) for finding **`c06da2`** against the **unmodified compiled `gmsol-store` BPF program** (`Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo`).
 
-## Honest statement of the runtime environment
+`programs/` is 100% untouched relative to `15bedeb` (which has empty diff vs live mainnet build `8af1e70` on all affected lines).
 
-- The programs under test are the **real audited bytecode** from this repo
-  (base commit `15bedeb8be949184e248bd502a2d46b154176e0b`). **Nothing under `programs/`
-  is modified** — no changes to `gmsol-store`, `gmsol-treasury`, or `liquidity-provider`.
-- This is a **local-validator** execution of that bytecode, **not** a true cloned
-  live-mainnet account fork. Solana cannot impersonate arbitrary mainnet signers the way
-  an EVM fork can.
-- Oracle prices are posted through the repo's **in-repo mock Chainlink verifier** with
-  **deterministic** Chainlink Data Streams reports (V3 for prices, V8 for market-status),
-  because live Pyth Hermes (HTTP 401) and Chainlink Data Streams (HTTP 403) are not
-  reachable from this environment. The mock verifier is the same oracle surface the
-  store validates against.
+Full Immunefi submission report: [`C06DA2_IMMUNEFI_REPORT.md`](./C06DA2_IMMUNEFI_REPORT.md).
 
-## What was changed (outside `programs/`)
+---
 
-- `tests/anchor_test/poc_c45f8b.rs`, `poc_fd2a68.rs`, `poc_c06da2.rs`, `poc_a65655.rs` — the PoCs.
-- `tests/anchor_test/setup.rs` — added an all-Chainlink `fETH/USDH/USDH` market (index-only
-  closeable) so a65655's weekend close is reachable; wired the PoC modules.
-- `tests/anchor_test/mod.rs`, `tests/Cargo.toml`, `Cargo.lock` — module/dep wiring.
-- `crates/sdk/src/client/ops/exchange/order.rs` — a one-line **client-side** setter
-  (`PositionCutBuilder::recent_timestamp`) so an offline liquidation can use the validator
-  clock (the order builder already had this). Client SDK only; no program behavior changed.
+## How to Run
 
-## The 10 tests
-
-### c45f8b — oracle accepts split prices for one feed id (Medium)
-- `c45f8b_oracle_accepts_split_prices_for_one_feed_id` — two PriceFeed accounts with the
-  **same feed id** each accept a genuine, individually-valid Chainlink V3 report at
-  different prices/timestamps; no cross-feed consistency check.
-- `c45f8b_inflated_lp_stake_value_via_chosen_feed` — staking the **same** GM amount twice,
-  changing only which valid same-feed-id fETH feed is passed, records **+2.00%**
-  `staked_value_usd` for an identical stake.
-
-### fd2a68 — permanent GLV freeze (Critical)
-- `fd2a68_market_transfer_in_does_not_restore_primary_pool` — keeper `market_transfer_in`
-  moves the vault + balance counter but leaves the **Primary pool** (what `pool_value()`
-  reads) at 0 — no repair path.
-- `fd2a68_glv_market_cannot_be_removed_while_balance_nonzero` — `remove_glv_market` reverts
-  `PreconditionsAreNotMet` once the GLV holds GM (control: succeeds at zero balance) — no eviction path.
-- `fd2a68_open_interest_via_offline_chainlink_order` — real `market_increase` executes with
-  deterministic Chainlink prices: OI 0 -> 1e23.
-- `fd2a68_drain_long_liquidity_with_open_interest` — a winning long's close pulls fETH out of
-  the long leg while OI stays positive.
-
-### c06da2 — phantom fee credit -> InvalidTokenBalance freeze (High)
-- `c06da2_spl_donation_cannot_repair_internal_counter` — a direct SPL donation raises the
-  vault balance but **not** the internal counter `validate_market_balances` reads; only the
-  keeper-only `market_transfer_in` moves it (freeze is unrepairable by a user).
-- `c06da2_floor_to_zero_phantom_credit_freezes_market` — a forced liquidation (order fee 0;
-  `MinCollateralFactorForLiquidation` raised to force the cut; 50% `LiquidationFeeFactor`;
-  fETH priced 10,000x the USDH collateral so the secondary-token residual **floors to zero**).
-  The fee's calibrated exactly: a solvent forced liquidation measures the on-chain fee
-  (`5,000,010,042` USDH units); the trigger position is collateralized one floor-window below
-  it (`5,000,002,542`). The liquidation reverts with the real **`InvalidTokenBalance`**
-  (Model error `6006` / `0x1776`): expected min balance `100,000,020,233` vs vault
-  `100,000,012,682` — a `7,551`-unit shortfall equal to the floored residual.
-
-### a65655 — weekend borrowing fees erased / retroactively overcharged (High)
-- `a65655_update_closed_state_does_not_checkpoint_borrowing` — the keeper's real
-  `update_closed_state` leaves the borrowing clock and cumulative factor unchanged.
-- `a65655_weekend_close_reopen_erases_and_overcharges_borrowing` — genuine Chainlink **V8**
-  market-status reports flip the on-chain `Closed` flag false->true->false. Neither transition
-  checkpoints: `11,841,811,826,559,204` of cumulative borrowing factor is **erased** and
-  `12,828,629,478,772,471` is **retroactively overcharged** (86.7% of that window's charge).
-
-## How to run
-
-Toolchain: Solana CLI `2.1.21`, Anchor CLI `0.31.1`.
+Requires Solana CLI `2.1.21` and Anchor CLI `0.31.1`:
 
 ```bash
-# build the programs once
-anchor build
-
-# run a finding's PoCs on a clean validator (GMSOL_TEST is a name filter)
-GMSOL_TEST=c45f8b EXTRA_CARGO_ARGS=--nocapture RUST_LOG=info \
+GMSOL_TEST=c06da2 EXTRA_CARGO_ARGS="--nocapture --test-threads=1" RUST_LOG=info \
   anchor test -- --features mock --features devnet,test-only,migration
-# repeat with GMSOL_TEST=fd2a68 / c06da2 / a65655
 ```
 
-Full captured run logs for all four findings are in [`poc_logs/`](./poc_logs/).
+No external RPC or Chainlink API credentials are required — the tests craft Chainlink Data Streams V3 reports locally against the in-repo `gmsol-mock-chainlink-verifier`.
+
+---
+
+## Included Tests (`tests/anchor_test/poc_c06da2.rs`)
+
+| Test | What It Proves (Unmodified `gmsol-store` BPF) | Observed Runtime Values (`poc_logs/c06da2.log`) |
+| :--- | :--- | :--- |
+| `c06da2_committed_phantom_credit_freezes_solvent_position` | Under mainnet-parity fees (`0.05%` order fee, `37%` receiver, default `0.20%` liq fee, default `0.50%` MCFL) and natural `-10.38%` fETH drop (`$1,500 -> $1,344.26`), Position A's close commits a **`501` raw USDH** phantom fee deficit masked by solvent `USER_1`'s `$100` collateral (`total_liabilities=150,101,050,501 > counter_short=150,101,050,000`). `USER_1`'s normal full close reverts with `InvalidTokenBalance` (`AnchorError 6006 / 0x1776`, `expected=150002101002, balance=150002100501`). A direct `1,000,000` USDH SPL donation fails to unfreeze (`counter_short` stays `150,101,050,000`, `vault_balance` moves to `150,102,050,000`). Only privileged `MARKET_KEEPER` `market_transfer_in(501)` restores solvency, after which `USER_1`'s close succeeds and returns `98,949,499` raw USDH. | `committed_deficit = 501`, `expected = 150,002,101,002`, `balance = 150,002,100,501`, `returned_to_user_b = 98,949,499` |
+| `c06da2_sole_position_liquidation_reverts_invalid_token_balance` | With `col_other == 0` at zero slack (`counter_short = expected_min_short = 150,002,101,002`), under mainnet-parity fees and natural `-10.18%` fETH drop (`$1,500 -> $1,347.26`), `PositionCut(Liquidate)` itself reverts with `InvalidTokenBalance` (`0x1776`). | `expected = 150,003,151,503`, `balance = 150,003,151,002` (`shortfall = 501`) |
+| `c06da2_spl_donation_cannot_repair_internal_counter` | Direct SPL transfer of `1,000,000` raw `fETH` into the market vault leaves `state.other.long_token_balance` unchanged (`100,000,000`) while `vault_balance` becomes `101,000,000`; only keeper `market_transfer_in` moves `internal_counter` to `101,000,000` (`vault_balance = 102,000,000`). | `internal_counter: 100,000,000 -> 100,000,000 -> 101,000,000` |
+
+## Captured Log
+
+- [`poc_logs/c06da2.log`](./poc_logs/c06da2.log) — `test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 64.42s`.
